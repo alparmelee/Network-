@@ -14,6 +14,8 @@ const state = {
   quizRun: null,
   termSort: localStorage.getItem("nplus-term-sort") === "appearance" ? "appearance" : "alpha",
   acronymBank: null,
+  practiceTest: null,
+  practiceRun: null,
 };
 
 const app = document.getElementById("app");
@@ -139,6 +141,10 @@ function parseHash() {
   }
   if (parts[0] === "c" && parts[1] && /^\d+$/.test(parts[1]) && parts[2] === "quiz") {
     return { name: "quiz", scope: "chapter", id: Number(parts[1]) };
+  }
+  if (parts[0] === "practice") {
+    if (parts[1] === "run") return { name: "practice-run" };
+    return { name: "practice" };
   }
   return { name: "home" };
 }
@@ -306,6 +312,17 @@ async function loadRoute(options = {}) {
       loadFromPage(route);
     }
     if (token !== loadToken) return;
+    if (route.name === "practice" || route.name === "practice-run") {
+      await ensurePracticeTest();
+      if (route.name === "practice-run" && !state.practiceRun) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("nplus-practice-config") || "null");
+          if (saved?.mode && saved?.sort) initPracticeRun(saved.mode, saved.sort, saved.layout || "single");
+        } catch {
+          // ignore bad saved setup
+        }
+      }
+    }
     if (route.name === "quiz") {
       await ensureAcronymBank();
       const key = `${route.scope}:${route.id}`;
@@ -343,6 +360,7 @@ function shell(content) {
       <a class="logo" href="#/">Network<span>+</span></a>
       <div class="top-actions">
         <a class="top-link" href="#/">Guides</a>
+        <a class="top-link" href="#/practice">Practice test</a>
         ${state.source === "page" ? "" : `<button class="edit-toggle${state.editing ? " on" : ""}" type="button" data-action="toggle-edit">
           ${state.editing ? "Editing on" : "Start editing"}
         </button>`}
@@ -362,6 +380,8 @@ function render(options = {}) {
   let content = "";
   if (route.name === "home") content = renderHome();
   else if (route.name === "section") content = renderSection();
+  else if (route.name === "practice") content = renderPracticeSetup();
+  else if (route.name === "practice-run") content = renderPracticeRun();
   else content = renderQuiz(route);
   app.innerHTML = shell(content);
   window.scrollTo(0, y);
@@ -962,6 +982,264 @@ function renderTermEditor(term, index, total, groupKey = "") {
   `;
 }
 
+const PRACTICE_DIFFICULTY_ORDER = { easy: 0, medium: 1, hard: 2 };
+
+function practiceTestUrl() {
+  const base = location.href.split("#")[0];
+  const inStatic = /\/static\/[^/]*$/i.test(base.replace(/\\/g, "/"));
+  return new URL(inStatic ? "practice-test.json" : "static/practice-test.json", base).href;
+}
+
+async function ensurePracticeTest() {
+  if (state.practiceTest) return state.practiceTest;
+  if (window.PRACTICE_TEST) {
+    state.practiceTest = window.PRACTICE_TEST;
+    return state.practiceTest;
+  }
+  const response = await fetch(practiceTestUrl());
+  if (!response.ok) throw new Error("Practice test file could not be loaded");
+  state.practiceTest = await response.json();
+  return state.practiceTest;
+}
+
+function objectiveSortKey(code) {
+  const [major, minor] = String(code || "0.0").split(".").map(Number);
+  return [major || 0, minor || 0];
+}
+
+function sortPracticeQuestions(questions, sort) {
+  const copy = [...questions];
+  copy.sort((left, right) => {
+    if (sort === "difficulty") {
+      const diff = PRACTICE_DIFFICULTY_ORDER[left.difficulty] - PRACTICE_DIFFICULTY_ORDER[right.difficulty];
+      if (diff) return diff;
+    }
+    const [lMajor, lMinor] = objectiveSortKey(left.objective);
+    const [rMajor, rMinor] = objectiveSortKey(right.objective);
+    return left.domain - right.domain
+      || lMajor - rMajor
+      || lMinor - rMinor
+      || left.id - right.id;
+  });
+  return copy;
+}
+
+function practiceDifficultyLabel(value) {
+  if (value === "easy") return "Easy";
+  if (value === "medium") return "Medium";
+  return "Hard";
+}
+
+function renderPracticeLabels(question) {
+  return `
+    <div class="practice-labels">
+      <span class="practice-tag">Domain ${esc(question.domain)} · ${esc(question.domain_title)}</span>
+      <span class="practice-tag">Objective ${esc(question.objective)}</span>
+      <span class="practice-tag difficulty-${esc(question.difficulty)}">${esc(practiceDifficultyLabel(question.difficulty))}</span>
+      <span class="practice-tag">Q${esc(question.id)}</span>
+    </div>
+  `;
+}
+
+function renderPracticeSetup() {
+  document.title = "Practice test — Network+";
+  const bank = state.practiceTest;
+  if (!bank) return `<div class="wrap"><p class="lede">Loading the practice test...</p></div>`;
+  const mode = document.querySelector("input[name='practice-mode']:checked")?.value || "practice";
+  const sort = document.querySelector("input[name='practice-sort']:checked")?.value || "chapter";
+  const layout = document.querySelector("input[name='practice-layout']:checked")?.value || "single";
+  const counts = { easy: 0, medium: 0, hard: 0 };
+  for (const question of bank.questions) counts[question.difficulty] += 1;
+  const layoutFieldset = mode === "practice" ? `
+        <fieldset class="quiz-scope">
+          <legend>Practice layout</legend>
+          <label><input type="radio" name="practice-layout" value="single" ${layout === "single" ? "checked" : ""}> One question at a time</label>
+          <label><input type="radio" name="practice-layout" value="all" ${layout === "all" ? "checked" : ""}> View all questions at once (toggle each answer)</label>
+        </fieldset>
+  ` : "";
+  return `
+    <div class="wrap practice-wrap">
+      <header class="page-head">
+        <p class="eyebrow">CompTIA N10-009</p>
+        <h1>${esc(bank.title)}</h1>
+        <p class="lede">${bank.count} multiple-choice questions from <strong>${esc(bank.source)}</strong>. Labels show domain, objective, difficulty, and original question number.</p>
+      </header>
+      <div class="card">
+        <h2>Start a session</h2>
+        <fieldset class="quiz-scope">
+          <legend>Mode</legend>
+          <label><input type="radio" name="practice-mode" value="practice" ${mode === "practice" ? "checked" : ""}> Practice mode — study one at a time or browse the full answer key</label>
+          <label><input type="radio" name="practice-mode" value="quiz" ${mode === "quiz" ? "checked" : ""}> Quiz mode — answer the full set, then see your score</label>
+        </fieldset>
+        ${layoutFieldset}
+        <fieldset class="quiz-scope">
+          <legend>Order</legend>
+          <label><input type="radio" name="practice-sort" value="chapter" ${sort === "chapter" ? "checked" : ""}> By chapter and objective (1.1 → 5.5)</label>
+          <label><input type="radio" name="practice-sort" value="difficulty" ${sort === "difficulty" ? "checked" : ""}> By difficulty (Easy ${counts.easy} · Medium ${counts.medium} · Hard ${counts.hard})</label>
+        </fieldset>
+        <button class="btn" type="button" data-action="start-practice">Start</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPracticeRun() {
+  document.title = "Practice test — Network+";
+  const run = state.practiceRun;
+  if (!run) {
+    return `<div class="wrap practice-wrap"><p class="banner">No active session. <a href="#/practice">Set up a practice test</a>.</p></div>`;
+  }
+  if (run.finished) return renderPracticeScore();
+  if (run.mode === "practice" && run.layout === "all") return renderPracticeAll(run);
+  const question = run.questions[run.index];
+  const total = run.questions.length;
+  const revealed = run.mode === "practice" && run.revealed;
+  const choices = question.choices.map((choice) => {
+    let mark = "";
+    if (revealed && choice.id === question.answer) mark = " correct";
+    else if (revealed && choice.id === run.selected) mark = " wrong";
+    return `
+      <button class="choice${mark}" type="button" data-action="practice-answer" data-choice="${choice.id}" ${revealed ? "disabled" : ""}>
+        <span class="key">${esc(choice.id)}</span>
+        <span>${esc(choice.text)}</span>
+      </button>
+    `;
+  }).join("");
+  const feedback = revealed ? `
+    <div class="feedback">
+      <p>${run.selected === question.answer ? "Correct." : `Not quite. The correct answer is ${question.answer}.`}</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="practice-next">${run.index + 1 === total ? "See results" : "Next question"}</button>
+      </div>
+    </div>
+  ` : "";
+  const progress = Math.round((run.index / total) * 100);
+  return `
+    <div class="wrap practice-wrap">
+      <a class="back" href="#/practice">Back to setup</a>
+      <div class="practice-meta">
+        <span>${run.mode === "practice" ? "Practice mode" : "Quiz mode"}</span>
+        <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
+        <span>Question ${run.index + 1} of ${total}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="card">
+        ${renderPracticeLabels(question)}
+        <p class="stem">${esc(question.stem)}</p>
+        <div class="choices">${choices}</div>
+        ${feedback}
+        ${run.mode === "quiz" && !revealed ? `<p class="form-help">Quiz mode hides the score until you finish the set.</p>` : ""}
+        ${run.mode === "practice" ? `<div class="btn-row"><button class="btn ghost" type="button" data-action="practice-view-all">View all questions</button></div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderPracticeAll(run) {
+  const revealed = run.revealedAll || {};
+  const total = run.questions.length;
+  const items = run.questions.map((question, index) => {
+    const show = Boolean(revealed[question.id]);
+    return `
+    <article class="card practice-all-card" id="practice-q-${question.id}">
+      <div class="practice-all-head">
+        <p class="practice-all-index">Question ${index + 1} of ${total}</p>
+        <button class="mini practice-toggle${show ? " on" : ""}" type="button" data-action="practice-toggle-answer" data-id="${question.id}" aria-pressed="${show}">
+          ${show ? "Hide answer" : "Show answer"}
+        </button>
+      </div>
+      ${renderPracticeLabels(question)}
+      <p class="stem">${esc(question.stem)}</p>
+      <div class="choices practice-choices-static">
+        ${question.choices.map((choice) => `
+          <div class="choice${show && choice.id === question.answer ? " correct" : ""}">
+            <span class="key">${esc(choice.id)}</span>
+            <span>${esc(choice.text)}</span>
+          </div>
+        `).join("")}
+      </div>
+    </article>
+  `;
+  }).join("");
+  return `
+    <div class="wrap practice-wrap practice-all-wrap">
+      <a class="back" href="#/practice">Back to setup</a>
+      <div class="practice-meta">
+        <span>Practice mode · all questions</span>
+        <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
+        <span>${total} questions</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" type="button" data-action="practice-view-single">Practice one at a time</button>
+      </div>
+      <p class="form-help">Answers stay hidden until you turn on Show answer for a question.</p>
+      <div class="practice-all-list">${items}</div>
+    </div>
+  `;
+}
+
+function renderPracticeScore() {
+  const run = state.practiceRun;
+  const total = run.questions.length;
+  const missed = run.answers.filter((entry) => !entry.correct);
+  const review = missed.map((entry) => {
+    const question = entry.question;
+    const picked = question.choices.find((choice) => choice.id === entry.selected);
+    const answer = question.choices.find((choice) => choice.id === question.answer);
+    return `
+      <li class="practice-review">
+        ${renderPracticeLabels(question)}
+        <p class="stem">${esc(question.stem)}</p>
+        <p class="practice-pick">Your answer: ${esc(picked ? `${picked.id}. ${picked.text}` : "No answer")}</p>
+        <p class="practice-pick correct-pick">Correct: ${esc(answer.id)}. ${esc(answer.text)}</p>
+      </li>
+    `;
+  }).join("");
+  return `
+    <div class="wrap practice-wrap">
+      <a class="back" href="#/practice">Back to setup</a>
+      <div class="card">
+        <p class="score">${run.correct} of ${total}</p>
+        <p class="subtitle">${run.correct === total ? "Perfect run." : "Review the misses below."}</p>
+        ${missed.length ? `<ul class="missed practice-missed">${review}</ul>` : ""}
+        <div class="btn-row">
+          <button class="btn" type="button" data-action="start-practice" data-mode="${esc(run.mode)}" data-sort="${esc(run.sort)}">Run again</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function initPracticeRun(mode, sort, layout = "single") {
+  const bank = state.practiceTest;
+  if (!bank?.questions?.length) return false;
+  const safeLayout = mode === "practice" && layout === "all" ? "all" : "single";
+  state.practiceRun = {
+    mode,
+    sort,
+    layout: safeLayout,
+    questions: sortPracticeQuestions(bank.questions, sort),
+    index: 0,
+    revealed: false,
+    selected: null,
+    correct: 0,
+    answers: [],
+    revealedAll: {},
+    finished: false,
+  };
+  return true;
+}
+
+function beginPractice(mode, sort, layout = "single") {
+  if (!initPracticeRun(mode, sort, layout)) {
+    toast("Practice test is not loaded yet.");
+    return;
+  }
+  sessionStorage.setItem("nplus-practice-config", JSON.stringify({ mode, sort, layout: state.practiceRun.layout }));
+  if (parseHash().name !== "practice-run") location.hash = "#/practice/run";
+  else render({ scroll: "top" });
+}
+
 function quizSource(route) {
   if (route.scope === "section" && state.sectionData) {
     const { section, chapter } = state.sectionData;
@@ -1422,6 +1700,83 @@ async function onClick(event) {
     document.getElementById("restore-file").click();
     return;
   }
+  if (action === "start-practice") {
+    const mode = actionEl.dataset.mode
+      || document.querySelector("input[name='practice-mode']:checked")?.value
+      || "practice";
+    const sort = actionEl.dataset.sort
+      || document.querySelector("input[name='practice-sort']:checked")?.value
+      || "chapter";
+    const layout = mode === "practice"
+      ? (document.querySelector("input[name='practice-layout']:checked")?.value || "single")
+      : "single";
+    beginPractice(mode, sort, layout);
+    return;
+  }
+  if (action === "practice-view-all") {
+    if (!state.practiceRun || state.practiceRun.mode !== "practice") return;
+    state.practiceRun.layout = "all";
+    sessionStorage.setItem("nplus-practice-config", JSON.stringify({
+      mode: state.practiceRun.mode,
+      sort: state.practiceRun.sort,
+      layout: "all",
+    }));
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "practice-toggle-answer") {
+    const run = state.practiceRun;
+    if (!run || run.layout !== "all") return;
+    const id = Number(actionEl.dataset.id);
+    if (!run.revealedAll) run.revealedAll = {};
+    run.revealedAll[id] = !run.revealedAll[id];
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "practice-view-single") {
+    if (!state.practiceRun) return;
+    state.practiceRun.layout = "single";
+    state.practiceRun.index = 0;
+    state.practiceRun.revealed = false;
+    state.practiceRun.selected = null;
+    sessionStorage.setItem("nplus-practice-config", JSON.stringify({
+      mode: state.practiceRun.mode,
+      sort: state.practiceRun.sort,
+      layout: "single",
+    }));
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "practice-answer") {
+    const run = state.practiceRun;
+    if (!run || run.finished || run.revealed) return;
+    const choice = actionEl.dataset.choice;
+    const question = run.questions[run.index];
+    run.selected = choice;
+    const correct = choice === question.answer;
+    run.answers.push({ question, selected: choice, correct });
+    if (correct) run.correct += 1;
+    if (run.mode === "practice") {
+      run.revealed = true;
+      render({ scroll: "keep" });
+      return;
+    }
+    run.index += 1;
+    run.selected = null;
+    if (run.index >= run.questions.length) run.finished = true;
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "practice-next") {
+    const run = state.practiceRun;
+    if (!run || run.finished) return;
+    run.index += 1;
+    run.revealed = false;
+    run.selected = null;
+    if (run.index >= run.questions.length) run.finished = true;
+    render({ scroll: "top" });
+    return;
+  }
   if (action === "start-quiz") {
     const route = parseHash();
     const selected = actionEl.dataset.mode || document.querySelector("input[name='quiz-mode']:checked")?.value || "term";
@@ -1618,8 +1973,13 @@ app.addEventListener("click", onClick);
 app.addEventListener("submit", onSubmit);
 app.addEventListener("input", onInput);
 app.addEventListener("change", (event) => {
-  if (!event.target.matches("input[name='quiz-pool'], input[name='quiz-acronym-chapter']")) return;
-  if (parseHash().name === "quiz" && !state.quizRun) render({ scroll: "keep" });
+  if (event.target.matches("input[name='quiz-pool'], input[name='quiz-acronym-chapter']")) {
+    if (parseHash().name === "quiz" && !state.quizRun) render({ scroll: "keep" });
+    return;
+  }
+  if (event.target.matches("input[name='practice-mode'], input[name='practice-sort'], input[name='practice-layout']")) {
+    if (parseHash().name === "practice") render({ scroll: "keep" });
+  }
 });
 app.addEventListener("error", (event) => {
   if (event.target.tagName === "IMG") event.target.closest(".visual, .preview, .stem-figure")?.classList.add("broken");
@@ -1627,9 +1987,11 @@ app.addEventListener("error", (event) => {
 lightbox.addEventListener("click", onClick);
 document.addEventListener("keydown", onKey);
 window.addEventListener("hashchange", () => {
+  const route = parseHash();
   state.quizKey = "";
   state.quizRun = null;
   state.acronymBank = null;
+  if (route.name !== "practice-run") state.practiceRun = null;
   state.drafts = {};
   loadRoute({ scroll: "top" });
 });

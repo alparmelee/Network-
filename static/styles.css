@@ -491,6 +491,74 @@ form.term { margin: 0; }
 }
 .progress-bar { height: 8px; background: #e4ebf2; border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
 .progress-fill { height: 100%; background: var(--accent); width: 0; }
+
+.practice-wrap { padding-bottom: 2rem; }
+.practice-wrap .back { display: inline-block; margin-bottom: 0.85rem; }
+.practice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin-bottom: 0.55rem;
+}
+.practice-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+.practice-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #0b3f5b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.practice-tag.difficulty-easy { background: #dcfce7; color: var(--good); }
+.practice-tag.difficulty-medium { background: #ffedd5; color: var(--warn); }
+.practice-tag.difficulty-hard { background: var(--bad-soft); color: var(--bad); }
+.practice-review { list-style: none; margin: 0; padding: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.practice-review:last-child { border-bottom: 0; padding-bottom: 0; }
+.practice-missed { padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
+.practice-pick { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; }
+.practice-pick.correct-pick { color: var(--good); font-weight: 600; }
+.practice-all-wrap .btn-row { margin: 0 0 0.5rem; }
+.practice-all-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-bottom: 2rem;
+}
+.practice-all-card { margin: 0; }
+.practice-all-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+.practice-toggle.on {
+  background: var(--accent-soft);
+  color: #0b3f5b;
+  border-color: rgba(14, 95, 134, 0.35);
+}
+.practice-all-index {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.practice-choices-static .choice {
+  cursor: default;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
 .badge {
   display: inline-block;
   margin-bottom: 0.7rem;
