@@ -1030,6 +1030,104 @@ function practiceDifficultyLabel(value) {
   return "Hard";
 }
 
+function stripNoteDefinition(text) {
+  let definition = String(text || "").trim();
+  definition = definition.replace(/^\*\*([^*]+)\*\*\.?\s*/, "");
+  return definition.split(/\n{2,}/)[0].replace(/\n/g, " ").trim();
+}
+
+function normalizePracticeText(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function paddedPracticeText(text) {
+  return ` ${normalizePracticeText(text)} `;
+}
+
+function usablePracticeTermName(name) {
+  const normalized = normalizePracticeText(name);
+  if (normalized.length < 3 || /^\d+$/.test(normalized)) return "";
+  return normalized;
+}
+
+function collectPracticeTerms() {
+  const book = catalog();
+  if (!book) return [];
+  const terms = [];
+  for (const chapter of book.chapters || []) {
+    for (const section of chapter.sections || []) {
+      for (const term of section.terms || []) {
+        terms.push({
+          ...term,
+          section_code: section.code,
+          chapter: Number(chapter.number),
+        });
+      }
+    }
+  }
+  return terms;
+}
+
+function relatedPracticeNote(question) {
+  const answer = question.choices.find((choice) => choice.id === question.answer);
+  if (!answer) return null;
+  const answerNorm = usablePracticeTermName(answer.text);
+  const stemPad = paddedPracticeText(question.stem);
+  let best = null;
+  let bestScore = 0;
+  const seen = new Set();
+  for (const term of collectPracticeTerms()) {
+    const name = usablePracticeTermName(term.name);
+    if (!name) continue;
+    const key = `${term.section_code}:${name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const exactAnswer = Boolean(answerNorm) && name === answerNorm;
+    const inStem = stemPad.includes(` ${name} `);
+    if (!exactAnswer && !inStem) continue;
+    let score = name.length;
+    if (exactAnswer) score += 1000;
+    if (term.section_code === question.objective) score += 80;
+    if (Number(term.chapter) === Number(question.chapter)) score += 20;
+    if (score > bestScore) {
+      bestScore = score;
+      best = term;
+    }
+  }
+  return best;
+}
+
+function practiceExplanation(question) {
+  return String(question.explanation || "").trim();
+}
+
+function renderPracticeRelated(question) {
+  const term = relatedPracticeNote(question);
+  if (!term) return "";
+  let note = stripNoteDefinition(term.definition);
+  if (note.length > 380) note = `${note.slice(0, 377)}...`;
+  if (!note) return "";
+  return `
+    <div class="practice-related">
+      <p class="practice-why-label">Related in your notes</p>
+      <p class="practice-related-term">${esc(term.section_code)} · ${esc(term.name)}</p>
+      <div class="definition">${paragraphs(note)}</div>
+    </div>
+  `;
+}
+
+function renderPracticeWhy(question) {
+  const text = practiceExplanation(question);
+  if (!text) return "";
+  return `
+    <div class="practice-why">
+      <p class="practice-why-label">Why this is correct</p>
+      <div class="definition">${paragraphs(text)}</div>
+      ${renderPracticeRelated(question)}
+    </div>
+  `;
+}
+
 function renderPracticeLabels(question) {
   return `
     <div class="practice-labels">
@@ -1108,6 +1206,7 @@ function renderPracticeRun() {
   const feedback = revealed ? `
     <div class="feedback">
       <p>${run.selected === question.answer ? "Correct." : `Not quite. The correct answer is ${question.answer}.`}</p>
+      ${renderPracticeWhy(question)}
       <div class="btn-row">
         <button class="btn" type="button" data-action="practice-next">${run.index + 1 === total ? "See results" : "Next question"}</button>
       </div>
@@ -1158,6 +1257,7 @@ function renderPracticeAll(run) {
           </div>
         `).join("")}
       </div>
+      ${show ? renderPracticeWhy(question) : ""}
     </article>
   `;
   }).join("");

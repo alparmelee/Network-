@@ -30,7 +30,8 @@
       ],
       "answer": "B",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. Switch** is correct. A basic switch forwards frames by MAC address, which is Layer 2."
     },
     {
       "id": 75,
@@ -58,7 +59,8 @@
       ],
       "answer": "A",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**A. FIN** is correct. FIN requests a graceful close. RST aborts, SYN starts, ACK acknowledges."
     },
     {
       "id": 34,
@@ -86,7 +88,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. IDS** is correct. An IDS detects threats using signatures and alerts but can't act; an IPS can block."
     },
     {
       "id": 60,
@@ -114,7 +117,8 @@
       ],
       "answer": "A",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**A. IPS** is correct. An IPS actively blocks malicious traffic; an IDS only logs it."
     },
     {
       "id": 77,
@@ -142,7 +146,8 @@
       ],
       "answer": "B",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. 1** is correct. A switch is one broadcast domain (it has 24 collision domains). Routers and VLANs split broadcast domains."
     },
     {
       "id": 17,
@@ -170,7 +175,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. Direct Connect.** is correct. Direct Connect is a dedicated, private link to the cloud that bypasses the internet."
     },
     {
       "id": 76,
@@ -198,7 +204,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. Private cloud** is correct. A private cloud is a dedicated environment only Dion can use, keeping its data apart from other clients."
     },
     {
       "id": 42,
@@ -226,7 +233,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. 5060/5061** is correct. SIP uses ports 5060 (unencrypted) and 5061 (TLS)."
     },
     {
       "id": 59,
@@ -254,7 +262,8 @@
       ],
       "answer": "D",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**D. Port 110** is correct. POP3 uses port 110 to receive mail. SMTP (25) is for sending."
     },
     {
       "id": 83,
@@ -282,7 +291,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. 1433** is correct. Microsoft SQL Server uses TCP 1433 (MySQL 3306, Oracle 1521, RDP 3389)."
     },
     {
       "id": 54,
@@ -310,7 +320,8 @@
       ],
       "answer": "A",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**A. RJ-45** is correct. Cat5e twisted pair terminates in RJ-45 connectors."
     },
     {
       "id": 55,
@@ -338,7 +349,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. WPA3** is correct. WPA3 uses SAE, which resists offline dictionary attacks; WPA2 does not."
     },
     {
       "id": 70,
@@ -366,7 +378,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**D. STP** is correct. STP's shielding blocks interference (e.g. from fluorescent lights) that would cause CRC errors; UTP is unshielded."
     },
     {
       "id": 68,
@@ -394,7 +407,8 @@
       ],
       "answer": "A",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**A. Mesh** is correct. Full mesh connects every device to every other, giving the most redundancy and fault tolerance."
     },
     {
       "id": 5,
@@ -422,7 +436,8 @@
       ],
       "answer": "D",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**D. 189.76.60.191** is correct. A /26 block is 64 addresses. .164 falls in .128 to .191, and the broadcast is the last address: .191."
     },
     {
       "id": 20,
@@ -450,7 +465,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. 205.12.35.31** is correct. A /27 block is 32 addresses. .26 falls in .0 to .31, so the broadcast is .31."
     },
     {
       "id": 32,
@@ -478,7 +494,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. 127.0.0.1** is correct. 127.0.0.1 is the IPv4 loopback address, used to test the NIC and its software even when the cable is unplugged."
     },
     {
       "id": 2,
@@ -506,7 +523,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. Dynamic inventories simplify network management and reduces manual effort** is correct. Dynamic inventories discover and update devices automatically, so there is far less manual tracking."
     },
     {
       "id": 4,
@@ -534,7 +552,8 @@
       ],
       "answer": "B",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**B. Playbooks and templates serve different purposes, but both are used for automating network configurations.** is correct. Both automate configuration but differ: playbooks run sequences of tasks (e.g. Ansible); templates are reusable configurations."
     },
     {
       "id": 11,
@@ -562,7 +581,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**C. NAT64** is correct. NAT64 translates between IPv6 and IPv4 so IPv6-only clients can reach IPv4 servers."
     },
     {
       "id": 33,
@@ -590,7 +610,8 @@
       ],
       "answer": "D",
       "difficulty": "easy",
-      "chapter": 1
+      "chapter": 1,
+      "explanation": "**D. Control layer** is correct. The control layer belongs to SDN. The three tiers are core, distribution/aggregation and access/edge."
     },
     {
       "id": 7,
@@ -618,7 +639,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. Dedicated leased line** is correct. A dedicated leased line gives constant bandwidth and low latency. Shared or temporary links vary."
     },
     {
       "id": 9,
@@ -646,7 +668,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. To control the exact path that traffic takes through the network** is correct. Static routes let the administrator dictate the exact path traffic takes."
     },
     {
       "id": 10,
@@ -674,7 +697,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**D. Because it represents a more specific route to the destination network.** is correct. A longer prefix is a more specific match, so routers prefer it."
     },
     {
       "id": 44,
@@ -702,7 +726,8 @@
       ],
       "answer": "B",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. Requires manual configuration of routes** is correct. Static routing means the administrator enters each route by hand."
     },
     {
       "id": 78,
@@ -730,7 +755,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. BGP** is correct. BGP is the exterior gateway protocol between autonomous systems. OSPF, EIGRP and RIP are interior protocols."
     },
     {
       "id": 1,
@@ -758,7 +784,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. Configure the connection to full-duplex mode to allow simultaneous sending and receiving of data.** is correct. Full-duplex lets the server and switch send and receive at the same time with no collisions, which suits heavy two-way traffic."
     },
     {
       "id": 15,
@@ -786,7 +813,8 @@
       ],
       "answer": "D",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**D. To create a single logical link with more bandwidth by combining multiple physical links.** is correct. Link aggregation bundles several physical links into one logical link for more bandwidth and redundancy."
     },
     {
       "id": 21,
@@ -814,7 +842,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. It provides a backup to the root port and becomes active if the forwarding path experiences a failure** is correct. The alternate port is the backup to the root port: it blocks until the root port fails, then forwards quickly."
     },
     {
       "id": 73,
@@ -842,7 +871,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**D. Manually configure the switch port speed to 10 Gbps.** is correct. Hard-setting the port to 10 Gbps makes the link run at the server's capability instead of the negotiated 1 Gbps."
     },
     {
       "id": 6,
@@ -870,7 +900,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. 802.11ac** is correct. 802.11ac introduced MU-MIMO. 802.11n has single-user MIMO; 802.11b and g have neither."
     },
     {
       "id": 19,
@@ -898,7 +929,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**D. High gain omnidirectional antenna** is correct. Omnidirectional covers all directions and high gain reaches farther, so fewer WAPs are needed."
     },
     {
       "id": 25,
@@ -926,7 +958,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. Unidirectional** is correct. Unidirectional antennas focus the signal into one narrow beam in a single direction."
     },
     {
       "id": 27,
@@ -954,7 +987,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**D. 6GHz** is correct. 6 GHz is the newest, least congested band. Band steering is a feature, not a band; 2.4 and 5 GHz are more crowded."
     },
     {
       "id": 72,
@@ -982,7 +1016,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. Channel 6** is correct. The non-overlapping 2.4 GHz channels are 1, 6 and 11. Channels 1 and 11 are in use, so choose 6."
     },
     {
       "id": 86,
@@ -1010,7 +1045,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. 802.11ac** is correct. 802.11ac uses 5 GHz, which offers many more non-overlapping channels than 2.4 GHz (only three)."
     },
     {
       "id": 13,
@@ -1038,7 +1074,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**B. Rack-mounted server** is correct. A lockable rack-mounted server (in a locked rack) blocks unauthorized physical access. A UPS, PDU or NIC adds no lockable protection."
     },
     {
       "id": 87,
@@ -1066,7 +1103,8 @@
       ],
       "answer": "A",
       "difficulty": "easy",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**A. The orientation of server racks to optimize airflow and cooling efficiency.** is correct. Port-side exhaust/intake describes equipment orientation so airflow matches the rack's cooling layout."
     },
     {
       "id": 88,
@@ -1094,7 +1132,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**C. Add a redundant power supply to the server** is correct. A redundant power supply lets the server keep running on the second feed while a UPS is offline for a battery swap."
     },
     {
       "id": 31,
@@ -1122,7 +1161,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. Physical network diagram** is correct. A physical network diagram shows devices and cabling in their physical locations, such as over a floor plan."
     },
     {
       "id": 41,
@@ -1150,7 +1190,8 @@
       ],
       "answer": "A",
       "difficulty": "easy",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**A. Site survey** is correct. A site survey shows coverage conditions and obstacles, so it tells you how many WAPs you need. Diagrams come afterward."
     },
     {
       "id": 49,
@@ -1178,7 +1219,8 @@
       ],
       "answer": "A",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**A. MOU** is correct. An MOU is a non-binding statement of what parties intend to do. NDA, SLA and AUP are different documents."
     },
     {
       "id": 61,
@@ -1206,7 +1248,8 @@
       ],
       "answer": "A",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**A. NDA** is correct. An NDA is a legally binding agreement that protects confidential information and intellectual property."
     },
     {
       "id": 62,
@@ -1234,7 +1277,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**C. SNMP** is correct. SNMP traps send proactive notifications of network events."
     },
     {
       "id": 71,
@@ -1262,7 +1306,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**C. Ensure patches are deployed** is correct. A bug in the web server software is fixed by applying the vendor patch. An IDS, firewall block or VPN wouldn't stop the leak."
     },
     {
       "id": 82,
@@ -1290,7 +1335,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**D. Business continuity plan** is correct. A BCP is the long-term strategy to keep the business running before, during and after a disruption. A DRP is only the recovery piece."
     },
     {
       "id": 24,
@@ -1318,7 +1364,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**D. Bandwidth** is correct. Bandwidth is the theoretical maximum transfer rate; throughput is what is actually achieved."
     },
     {
       "id": 39,
@@ -1346,7 +1393,8 @@
       ],
       "answer": "A",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**A. eDiscovery** is correct. eDiscovery is identifying and collecting electronic evidence for an investigation."
     },
     {
       "id": 40,
@@ -1374,7 +1422,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**C. Throughput** is correct. Throughput is the data actually transferred; bandwidth is the theoretical maximum."
     },
     {
       "id": 30,
@@ -1402,7 +1451,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. Off-site backups** is correct. Off-site backups protect your data, the one thing that can't be replaced, if the site is lost."
     },
     {
       "id": 56,
@@ -1430,7 +1480,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**C. Image** is correct. An image of the failed switch (firmware plus configuration) can be loaded onto the replacement quickly."
     },
     {
       "id": 64,
@@ -1458,7 +1509,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. Configuration backup** is correct. A saved configuration backup can be loaded onto a spare switch to restore service in minutes."
     },
     {
       "id": 74,
@@ -1486,7 +1538,8 @@
       ],
       "answer": "B",
       "difficulty": "easy",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. RPO** is correct. RPO is the maximum acceptable data loss; RTO is the maximum acceptable downtime."
     },
     {
       "id": 81,
@@ -1514,7 +1567,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**D. Hot site** is correct. A hot site continuously replicates data, so operations can shift immediately."
     },
     {
       "id": 14,
@@ -1542,7 +1596,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**C. PTR** is correct. PTR records map an IP address back to a domain name (reverse lookup)."
     },
     {
       "id": 63,
@@ -1570,7 +1625,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. Dynamic ARP Inspection** is correct. Dynamic ARP Inspection validates ARP packets and drops those with invalid MAC-to-IP bindings."
     },
     {
       "id": 35,
@@ -1598,7 +1654,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**B. IAM** is correct. IAM manages user identities and their access permissions."
     },
     {
       "id": 38,
@@ -1626,7 +1683,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**D. LDAP** is correct. LDAP provides centralized directory and authentication for enterprise systems. RADIUS is AAA for network access devices."
     },
     {
       "id": 85,
@@ -1654,7 +1712,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**B. BYOD** is correct. BYOD is the solution that lets guests and employees connect personal devices."
     },
     {
       "id": 22,
@@ -1682,7 +1741,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**A. ARP Spoofing** is correct. ARP spoofing poisons the ARP table so traffic goes to the attacker's MAC address instead of the intended endpoint."
     },
     {
       "id": 36,
@@ -1710,7 +1770,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**D. DNS poisoning** is correct. DNS poisoning corrupts the resolver's cache so a legitimate name returns the attacker's IP."
     },
     {
       "id": 57,
@@ -1738,7 +1799,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**B. Evil twin** is correct. An evil twin is a rogue access point imitating a legitimate network to intercept users' data."
     },
     {
       "id": 58,
@@ -1766,7 +1828,8 @@
       ],
       "answer": "D",
       "difficulty": "easy",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**D. On-path attack** is correct. An on-path (man-in-the-middle) attack intercepts and can alter data in transit."
     },
     {
       "id": 28,
@@ -1794,7 +1857,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**B. Put the server in the DMZ with an inbound rule from eth0 to eth1 that allows port 80 traffic to the server’s IP** is correct. The internet must reach the server but not the internal network: put it in the DMZ and permit port 80 from eth0 (PUBLIC) to eth1 (DMZ)."
     },
     {
       "id": 46,
@@ -1822,7 +1886,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**D. The default credentials were never changed during its installation** is correct. The sign kept its default credentials, so attackers logged in over its public IP address."
     },
     {
       "id": 53,
@@ -1850,7 +1915,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**C. To act as a buffer zone between the internal network and the internet, hosting public-facing services such as web servers.** is correct. A screened subnet (DMZ) buffers the internal network from the internet and hosts public-facing servers."
     },
     {
       "id": 69,
@@ -1878,7 +1944,8 @@
       ],
       "answer": "C",
       "difficulty": "medium",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**C. Separation of duties** is correct. Separation of duties splits a process (ordering vs. receiving) between two people to prevent fraud and error."
     },
     {
       "id": 90,
@@ -1906,7 +1973,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 4
+      "chapter": 4,
+      "explanation": "**B. Migrate the FTP server from the internal network to the screened subnet** is correct. Moving the public FTP server to the screened subnet isolates it, so a compromise can't reach the internal domain controller."
     },
     {
       "id": 26,
@@ -1934,7 +2002,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 2
+      "chapter": 2,
+      "explanation": "**A. The broadcast is disabled on the wireless router** is correct. With SSID broadcast disabled the network name doesn't appear in scans. 802.11b and g share 2.4 GHz, and encryption doesn't hide the SSID."
     },
     {
       "id": 23,
@@ -1962,7 +2031,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 3
+      "chapter": 3,
+      "explanation": "**B. Packet loss** is correct. A congested router drops packets, causing sluggish and intermittent connections."
     },
     {
       "id": 8,
@@ -1990,7 +2060,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Establish a plan of action to solve the problem** is correct. Theory is tested, so the next step is to establish a plan of action (step 4 of 7)."
     },
     {
       "id": 52,
@@ -2018,7 +2089,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Test the theory to determine the cause.** is correct. After forming a theory, the next step is to test it before taking action."
     },
     {
       "id": 67,
@@ -2046,7 +2118,8 @@
       ],
       "answer": "B",
       "difficulty": "medium",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**B. Whenever encountering network issues, regardless of scope or complexity** is correct. The methodology applies to every network issue, whatever its size, and gives timely, efficient resolution."
     },
     {
       "id": 48,
@@ -2074,7 +2147,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Coaxial** is correct. Coax (single conductor plus shield) is used for cable TV, not Ethernet. Cat5e/Cat6 and fiber are network media."
     },
     {
       "id": 51,
@@ -2102,7 +2176,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**C. The wrong transceivers are being used** is correct. 10GBase-LR optics are for single-mode fiber, but the link is multimode, so use 10GBase-SR."
     },
     {
       "id": 66,
@@ -2130,7 +2205,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**B. Single-mode fiber** is correct. Fiber carries light, so it is immune to EMI; STP only reduces it."
     },
     {
       "id": 79,
@@ -2158,7 +2234,8 @@
       ],
       "answer": "D",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**D. Cable snip** is correct. A cable snip cuts cable from the spool to length."
     },
     {
       "id": 84,
@@ -2186,7 +2263,8 @@
       ],
       "answer": "A",
       "difficulty": "medium",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Runt** is correct. A runt is an Ethernet frame under 64 bytes; a giant exceeds 1518 bytes."
     },
     {
       "id": 89,
@@ -2214,7 +2292,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Swap the fiber strands at one end to correct potential transmitter and receiver misalignment.** is correct. Swapping the TX/RX fiber strands at one end fixes a reversed pair, a common cause of no link on new fiber."
     },
     {
       "id": 16,
@@ -2242,7 +2321,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. The quality and type of the cables connecting the switch to the end devices** is correct. CRC errors point to the physical layer, so check cable quality and type first."
     },
     {
       "id": 43,
@@ -2270,7 +2350,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**B. Incorrect default gateway** is correct. With the wrong default gateway a host can reach its local network but not external networks like the internet."
     },
     {
       "id": 47,
@@ -2298,7 +2379,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. The Routing Tables** is correct. A newly added network needs a route; a missing routing table entry causes the dropped packets."
     },
     {
       "id": 3,
@@ -2326,7 +2408,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. AP2** is correct. Everything worked until AP2 was replaced, so the new unit most likely has a configuration error. Check what changed first."
     },
     {
       "id": 29,
@@ -2354,7 +2437,8 @@
       ],
       "answer": "A",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**A. Optimizing routing paths** is correct. Better routing paths shorten the route and cut delay. More bandwidth or storage doesn't address latency."
     },
     {
       "id": 50,
@@ -2382,7 +2466,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**B. Change the duplex setting from half to full** is correct. The output shows half-duplex with no errors, so switching to full-duplex fixes the queuing and roughly doubles throughput."
     },
     {
       "id": 12,
@@ -2410,7 +2495,8 @@
       ],
       "answer": "D",
       "difficulty": "medium",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**D. show interfaces** is correct. show interfaces gives detailed status, speed and duplex settings, and error counters."
     },
     {
       "id": 18,
@@ -2438,7 +2524,8 @@
       ],
       "answer": "B",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**B. Toner** is correct. A toner injects a signal on a wire so you can trace it through a cluttered room."
     },
     {
       "id": 37,
@@ -2466,7 +2553,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**C. show route** is correct. show route displays the routing table, including which protocol (OSPF or EIGRP) supplied each route."
     },
     {
       "id": 65,
@@ -2494,7 +2582,8 @@
       ],
       "answer": "C",
       "difficulty": "easy",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**C. The power consumption and status of PoE ports on the device.** is correct. show power displays PoE power consumption and port status."
     },
     {
       "id": 80,
@@ -2522,7 +2611,8 @@
       ],
       "answer": "C",
       "difficulty": "hard",
-      "chapter": 5
+      "chapter": 5,
+      "explanation": "**C. Cable stripper** is correct. A cable stripper removes the outer jacket so the wires can be terminated."
     }
   ]
 }

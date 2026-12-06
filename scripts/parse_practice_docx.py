@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DOCX = Path.home() / "Downloads" / "Network Practice Test Questions and Answers.docx"
+DEFAULT_WHY_DOCX = Path.home() / "Downloads" / "Network Practice Test Why Answers Are Correct.docx"
+EXPLANATIONS_PATH = ROOT / "data" / "practice-explanations.json"
 
 CHOICE = re.compile(r"^(?:✓\s*)?([A-D])\.\s*(.+)$")
 QUESTION = re.compile(r"^Q(\d+)\.\s*(.*)$")
@@ -94,23 +96,93 @@ def parse_questions(paragraphs: list[str]) -> list[dict]:
     return questions
 
 
+def load_explanations() -> dict:
+    if not EXPLANATIONS_PATH.is_file():
+        return {}
+    data = json.loads(EXPLANATIONS_PATH.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        return {}
+    return data
+
+
+def parse_why_docx(path: Path) -> dict[int, str]:
+    paragraphs = read_paragraphs(path)
+    reasons: dict[int, str] = {}
+    index = 0
+    while index < len(paragraphs):
+        if re.fullmatch(r"\d{1,3}", paragraphs[index]):
+            question_id = int(paragraphs[index])
+            if question_id < 1 or question_id > 90 or index + 3 >= len(paragraphs):
+                index += 1
+                continue
+            why = paragraphs[index + 3].strip()
+            if why:
+                reasons[question_id] = why
+            index += 4
+            continue
+        index += 1
+    return reasons
+
+
+def format_explanation(question: dict, why: str) -> str:
+    answer = next(choice for choice in question["choices"] if choice["id"] == question["answer"])
+    why = why.strip()
+    prefix = f"**{answer['id']}. {answer['text']}** is correct."
+    if why.lower().startswith(prefix.lower()):
+        return why
+    return f"{prefix} {why}"
+
+
+def write_explanations_sidecar(questions: list[dict], reasons: dict[int, str]) -> None:
+    payload = {}
+    for question in questions:
+        why = reasons.get(question["id"])
+        if not why:
+            continue
+        payload[str(question["id"])] = {"explanation": format_explanation(question, why)}
+    EXPLANATIONS_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def attach_explanations(questions: list[dict]) -> None:
+    bank = load_explanations()
+    for question in questions:
+        entry = bank.get(str(question["id"])) or bank.get(question["id"])
+        text = ""
+        if isinstance(entry, str):
+            text = entry.strip()
+        elif isinstance(entry, dict):
+            text = str(entry.get("explanation") or "").strip()
+        if text:
+            question["explanation"] = text
+        else:
+            question.pop("explanation", None)
+
+
 def main() -> None:
     docx = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DOCX
+    why_docx = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_WHY_DOCX
     if not docx.is_file():
         raise SystemExit(f"Missing docx: {docx}")
+    questions = parse_questions(read_paragraphs(docx))
+    if why_docx.is_file():
+        reasons = parse_why_docx(why_docx)
+        write_explanations_sidecar(questions, reasons)
+        print(f"Wrote {len(reasons)} explanations from {why_docx.name}")
+    attach_explanations(questions)
     payload = {
         "format": 1,
         "title": "Network+ Practice Test",
         "source": docx.name,
         "count": 0,
-        "questions": parse_questions(read_paragraphs(docx)),
+        "questions": questions,
     }
     payload["count"] = len(payload["questions"])
     body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     for target in (ROOT / "data" / "practice-test.json", ROOT / "static" / "practice-test.json"):
         target.write_text(body, encoding="utf-8")
     (ROOT / "static" / "practice-data.js").write_text(f"window.PRACTICE_TEST = {body}", encoding="utf-8")
-    print(f"Wrote {payload['count']} questions to data/ and static/")
+    explained = sum(1 for question in questions if question.get("explanation"))
+    print(f"Wrote {payload['count']} questions ({explained} with explanations) to data/ and static/")
 
 
 if __name__ == "__main__":

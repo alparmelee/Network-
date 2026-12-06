@@ -559,6 +559,34 @@ form.term { margin: 0; }
   text-align: left;
   pointer-events: none;
 }
+.practice-why {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.practice-why-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.feedback .practice-why {
+  margin-top: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+.practice-related {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+.practice-related-term {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
 .badge {
   display: inline-block;
   margin-bottom: 0.7rem;
