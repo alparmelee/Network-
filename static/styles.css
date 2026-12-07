@@ -839,6 +839,107 @@ button.linkish {
 .choice.cause-choice-btn .key {
   margin-top: 0.15rem;
 }
+.guide-quiz.guide-symptoms {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.symptom-hero .brand {
+  color: var(--accent);
+}
+.symptoms-guide {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+.symptom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.symptom-toolbar-lede {
+  margin: 0;
+  max-width: 42rem;
+}
+.symptom-toolbar-actions {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.symptom-chapter-block {
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.symptom-section-head {
+  margin-bottom: 1rem;
+}
+.symptom-section-head h2 {
+  margin: 0.25rem 0 0.5rem;
+}
+.symptom-local-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  margin-top: 0.5rem;
+}
+.symptom-local-toc a {
+  color: var(--accent);
+}
+.symptom-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.75rem;
+}
+.symptom-term {
+  margin: 0 0 0.65rem;
+  font-size: 1.02rem;
+}
+.symptom-label {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.symptom-scenario {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.symptom-cause-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.symptom-cause.is-masked {
+  padding: 0.65rem 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  border: 1px dashed var(--line);
+}
+.symptom-masked {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.symptom-notes {
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
+}
+.symptom-notes summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.symptom-section .category-head h2 {
+  font-size: 1.1rem;
+}
 .practice-related {
   margin-top: 0.85rem;
   padding-top: 0.75rem;

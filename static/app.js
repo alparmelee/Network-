@@ -19,6 +19,9 @@ const state = {
   simSession: null,
   methodologyLab: null,
   causeQuizRun: null,
+  symptomsGuideBundle: null,
+  symptomsGuideMaskCauses: false,
+  symptomsGuideRevealedIds: null,
 };
 
 const app = document.getElementById("app");
@@ -145,10 +148,16 @@ function parseHash() {
     }
     if (parts[2] === "lab" && parts[3] === "order") return { name: "lab-order", id: Number(parts[1]) };
     if (parts[2] === "lab" && parts[3] === "cause") return { name: "lab-cause", id: Number(parts[1]) };
+    if (parts[2] === "guide" && parts[3] === "symptoms") {
+      return { name: "guide-symptoms", scope: "section", id: Number(parts[1]) };
+    }
     return { name: "section", id: Number(parts[1]) };
   }
-  if (parts[0] === "c" && parts[1] && /^\d+$/.test(parts[1]) && parts[2] === "quiz") {
-    return { name: "quiz", scope: "chapter", id: Number(parts[1]) };
+  if (parts[0] === "c" && parts[1] && /^\d+$/.test(parts[1])) {
+    if (parts[2] === "quiz") return { name: "quiz", scope: "chapter", id: Number(parts[1]) };
+    if (parts[2] === "guide" && parts[3] === "symptoms") {
+      return { name: "guide-symptoms", scope: "chapter", id: Number(parts[1]) };
+    }
   }
   if (parts[0] === "practice") {
     if (parts[1] === "run") return { name: "practice-run" };
@@ -288,11 +297,14 @@ async function loadFromApi(route) {
     || route.name === "sim"
     || route.name === "lab-order"
     || route.name === "lab-cause"
+    || (route.name === "guide-symptoms" && route.scope === "section")
     || (route.name === "quiz" && route.scope === "section")
   ) {
     state.sectionData = await api(`/api/sections/${route.id}`);
   } else if (route.name === "quiz" && route.scope === "chapter") {
     state.chapterData = await api(`/api/chapters/${route.id}`);
+  } else if (route.name === "guide-symptoms" && route.scope === "chapter") {
+    await loadSymptomsGuideChapter(route.id);
   }
 }
 
@@ -305,11 +317,14 @@ function loadFromPage(route) {
     || route.name === "sim"
     || route.name === "lab-order"
     || route.name === "lab-cause"
+    || (route.name === "guide-symptoms" && route.scope === "section")
     || (route.name === "quiz" && route.scope === "section")
   ) {
     state.sectionData = staticSection(book, route.id);
   } else if (route.name === "quiz" && route.scope === "chapter") {
     state.chapterData = staticChapter(book, route.id);
+  } else if (route.name === "guide-symptoms" && route.scope === "chapter") {
+    state.symptomsGuideBundle = symptomsGuideBundleFromBook(book, route.id);
   }
 }
 
@@ -403,6 +418,7 @@ function render(options = {}) {
   else if (route.name === "sim") content = renderSim();
   else if (route.name === "lab-order") content = renderLabOrder();
   else if (route.name === "lab-cause") content = renderLabCause();
+  else if (route.name === "guide-symptoms") content = renderSymptomsGuide(route);
   else if (route.name === "practice") content = renderPracticeSetup();
   else if (route.name === "practice-run") content = renderPracticeRun();
   else content = renderQuiz(route);
@@ -480,9 +496,16 @@ function renderHome() {
   `;
 }
 
+function chapterHasSymptomsGuide(chapter) {
+  return (chapter.sections || []).some((section) => SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code));
+}
+
 function renderChapter(chapter) {
   const quizClass = chapter.term_count < 2 ? "guide-quiz is-wait" : "guide-quiz";
   const index = state.tree.chapters.findIndex((item) => item.id === chapter.id);
+  const symptomsGuide = chapterHasSymptomsGuide(chapter)
+    ? `<a class="guide-quiz guide-symptoms" href="#/c/${chapter.id}/guide/symptoms">Symptoms guide</a>`
+    : "";
   return `
     <section class="chapter">
       <div class="section-head">
@@ -493,6 +516,7 @@ function renderChapter(chapter) {
         <div class="head-actions">
           ${chapter.exam_percent != null ? `<span class="percent">${esc(chapter.exam_percent)}%</span>` : ""}
           <a class="${quizClass}" href="#/c/${chapter.id}/quiz">Quiz</a>
+          ${symptomsGuide}
           ${state.editing && !state.query.trim() ? `
             <button class="mini" type="button" data-action="move" data-kind="chapters" data-index="${index}" data-dir="-1" ${index === 0 ? "disabled" : ""}>Up</button>
             <button class="mini" type="button" data-action="move" data-kind="chapters" data-index="${index}" data-dir="1" ${index === state.tree.chapters.length - 1 ? "disabled" : ""}>Down</button>
@@ -525,6 +549,7 @@ function renderSectionRow(chapter, section, index) {
         </span>
       </a>
       <a class="guide-quiz${section.term_count < 2 ? " is-wait" : ""}" href="#/s/${section.id}/quiz">Quiz</a>
+      ${SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code) ? `<a class="guide-quiz guide-symptoms" href="#/s/${section.id}/guide/symptoms">Symptoms</a>` : ""}
       ${state.editing && !state.query.trim() ? `
         <button class="mini" type="button" data-action="move" data-kind="sections" data-parent="${chapter.id}" data-index="${index}" data-dir="-1" ${index === 0 ? "disabled" : ""}>Up</button>
         <button class="mini" type="button" data-action="move" data-kind="sections" data-parent="${chapter.id}" data-index="${index}" data-dir="1" ${index === chapter.sections.length - 1 ? "disabled" : ""}>Down</button>
@@ -566,6 +591,7 @@ function renderSection() {
             <a href="#/s/${section.id}/sim/device">Device commands simulator</a>
           ` : ""}
           ${sectionTroubleshootLabLinks(section)}
+          ${sectionSymptomsGuideLink(section)}
           <a class="ghost" href="#terms">Browse terms</a>
           ${state.editing ? `<button type="button" data-action="edit-section" data-id="${section.id}">Edit page</button><button type="button" data-action="new-category">Add category</button><button type="button" data-action="new-term">Add term</button>` : ""}
         </div>
@@ -1164,6 +1190,7 @@ function renderPracticeWhy(question) {
 const SIM_SECTION_CODE = "5.5";
 const METHODOLOGY_SECTION_CODE = "5.1";
 const CAUSE_LAB_SECTION_CODES = ["4.1", "4.2", "4.3", "5.2", "5.3", "5.4"];
+const SYMPTOMS_GUIDE_SECTION_CODES = ["5.2", "5.3", "5.4"];
 const SIM_CATEGORY_NAMES = {
   software: "Software Tools",
   device: "Basic Networking Device Commands",
@@ -1183,6 +1210,46 @@ function sectionTroubleshootLabLinks(section) {
     return `<a href="#/s/${section.id}/lab/cause">${label}</a>`;
   }
   return "";
+}
+
+function sectionSymptomsGuideLink(section) {
+  if (!section || !SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code)) return "";
+  return `<a href="#/s/${section.id}/guide/symptoms">Symptoms study guide</a>`;
+}
+
+function symptomsSectionBlocks(book, chapter) {
+  const order = SYMPTOMS_GUIDE_SECTION_CODES;
+  return (chapter.sections || [])
+    .filter((section) => order.includes(section.code))
+    .sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code))
+    .map((section) => ({
+      section: {
+        id: section.id,
+        code: section.code,
+        title: section.title,
+        summary: section.summary || "",
+      },
+      categories: section.categories || [],
+      terms: termsWithCategories(section),
+    }));
+}
+
+function symptomsGuideBundleFromBook(book, chapterId) {
+  const chapter = book.chapters.find((item) => item.id === chapterId);
+  if (!chapter) throw new Error("Chapter not found");
+  const blocks = symptomsSectionBlocks(book, chapter);
+  if (!blocks.length) throw new Error("No symptoms study sections in this chapter.");
+  return { chapter, blocks };
+}
+
+async function loadSymptomsGuideChapter(chapterId) {
+  const chapter = await api(`/api/chapters/${chapterId}`);
+  const metas = (chapter.sections || []).filter((section) => SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code));
+  const order = SYMPTOMS_GUIDE_SECTION_CODES;
+  metas.sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
+  const blocks = await Promise.all(metas.map((meta) => api(`/api/sections/${meta.id}`)));
+  if (!blocks.length) throw new Error("No symptoms study sections in this chapter.");
+  state.symptomsGuideBundle = { chapter, blocks };
 }
 
 function methodologyCategories(data) {
@@ -1447,6 +1514,173 @@ function renderCauseQuizScore() {
         <button class="btn" type="button" data-action="lab-start-cause">Try again</button>
       </div>
     </div>
+  `;
+}
+
+function symptomsGuideRevealedIds() {
+  if (!state.symptomsGuideRevealedIds) state.symptomsGuideRevealedIds = new Set();
+  return state.symptomsGuideRevealedIds;
+}
+
+function renderSymptomsStudyCard(term) {
+  const entry = causeLabEntry(term);
+  const masked = state.symptomsGuideMaskCauses && !symptomsGuideRevealedIds().has(Number(term.id));
+  const causeBody = masked
+    ? `<p class="symptom-masked">Hidden — recall the probable cause, then reveal.</p>
+       <button class="mini" type="button" data-action="symptom-reveal" data-id="${term.id}">Reveal cause</button>`
+    : `<p class="symptom-cause-text">${esc(entry.reason)}</p>`;
+  const note = stripNoteDefinition(term.definition);
+  const noteBlock = note
+    ? `<details class="symptom-notes">
+        <summary>CompTIA note</summary>
+        <div class="definition">${paragraphs(term.definition)}</div>
+      </details>`
+  : "";
+  return `
+    <article class="symptom-card" id="symptom-${term.id}">
+      <h3 class="symptom-term">${esc(term.name)}</h3>
+      <p class="symptom-label">What you might see</p>
+      <div class="symptom-scenario">${richText(entry.scenario)}</div>
+      <p class="symptom-label">Probable cause</p>
+      <div class="symptom-cause${masked ? " is-masked" : ""}">${causeBody}</div>
+      ${noteBlock}
+    </article>
+  `;
+}
+
+function renderSymptomsStudyGroup(group, hasCategories) {
+  const cards = group.terms.map((term) => renderSymptomsStudyCard(term)).join("");
+  if (!group.category) {
+    if (!hasCategories) return cards;
+    if (!group.terms.length) return "";
+    return `<section class="category symptom-section"><div class="category-head"><h2>Other issues</h2></div>${cards}</section>`;
+  }
+  const children = (group.children || []).map((child) => renderSymptomsStudyGroup(child, true)).join("");
+  if (!group.terms.length && !children) return "";
+  return `
+    <section class="category symptom-section${group.category.parent_id ? " is-sub" : ""}" id="category-${group.category.id}">
+      <div class="category-head">
+        <h2>${esc(group.category.name)}</h2>
+        ${group.category.summary ? `<p>${esc(group.category.summary)}</p>` : ""}
+      </div>
+      ${cards}
+      ${children}
+    </section>
+  `;
+}
+
+function renderSymptomsStudyBody(data) {
+  const groups = sectionGroups(data);
+  const toc = appearanceSort(data)
+    ? groups.filter((group) => group.category).map((group) => `<a href="#category-${group.category.id}">${esc(group.category.name)}</a>`).join("")
+    : (data.categories || []).length
+    ? categoryToc(data.categories || [])
+    : (data.terms || []).map((term) => `<a href="#symptom-${term.id}">${esc(term.name)}</a>`).join("");
+  const hasCategories = (data.categories || []).length > 0;
+  const main = groups.map((group) => renderSymptomsStudyGroup(group, hasCategories)).join("");
+  return { toc, main };
+}
+
+function renderSymptomsGuideToolbar(section, totalTerms) {
+  const maskLabel = state.symptomsGuideMaskCauses ? "Show all causes" : "Hide causes (self-test)";
+  return `
+    <div class="symptom-toolbar card">
+      <div>
+        <p class="subtitle symptom-toolbar-lede">${totalTerms} scenarios — read the symptom story, then study the probable cause. This replaces the term-first layout on the main section page.</p>
+      </div>
+      <div class="btn-row symptom-toolbar-actions">
+        <button class="btn ghost" type="button" data-action="symptom-toggle-mask">${maskLabel}</button>
+        <a class="btn ghost" href="#/s/${section.id}/lab/cause">Practice quiz</a>
+        <a class="btn ghost" href="#/s/${section.id}">Term guide</a>
+      </div>
+    </div>
+  `;
+}
+
+function renderSymptomsChapterToolbar(chapter, blocks, totalTerms) {
+  const maskLabel = state.symptomsGuideMaskCauses ? "Show all causes" : "Hide causes (self-test)";
+  const quizLinks = blocks.map((block) => (
+    `<a class="btn ghost" href="#/s/${block.section.id}/lab/cause">${esc(block.section.code)} quiz</a>`
+  )).join("");
+  return `
+    <div class="symptom-toolbar card">
+      <div>
+        <p class="subtitle symptom-toolbar-lede">${totalTerms} scenarios across ${esc(blocks.map((block) => block.section.code).join(", "))}. Study stories and probable causes before the quizzes.</p>
+      </div>
+      <div class="btn-row symptom-toolbar-actions">
+        <button class="btn ghost" type="button" data-action="symptom-toggle-mask">${maskLabel}</button>
+        ${quizLinks}
+      </div>
+    </div>
+  `;
+}
+
+function renderSymptomsGuide(route) {
+  if (route.scope === "section") {
+    const data = state.sectionData;
+    if (!data) return `<div class="wrap"><p class="lede">Loading study guide...</p></div>`;
+    const { section, chapter, terms } = data;
+    if (!SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code)) {
+      return `<div class="wrap"><p class="banner">This guide is for sections ${SYMPTOMS_GUIDE_SECTION_CODES.join(", ")}. <a href="#/s/${section.id}">Back</a></p></div>`;
+    }
+    document.title = `${section.code} symptoms guide — Network+`;
+    const usable = (terms || []).filter((term) => term.name);
+    const { toc, main } = renderSymptomsStudyBody(data);
+    return `
+      <header class="hero symptom-hero">
+        <div class="wrap hero-inner">
+          <a class="back" href="#/s/${section.id}">← ${esc(section.code)} term guide</a>
+          <p class="brand">Alternative study guide</p>
+          <h1>${esc(section.code)} · Symptoms &amp; probable causes</h1>
+          <p>${esc(section.summary || "Link what users report to the most likely underlying issue.")}</p>
+        </div>
+      </header>
+      ${toc ? `<nav class="toc" aria-label="On this page"><div class="wrap">${toc}</div></nav>` : ""}
+      <main class="wrap symptoms-guide">
+        ${renderSymptomsGuideToolbar(section, usable.length)}
+        ${main}
+      </main>
+      <div class="wrap pager">
+        <a href="#/s/${section.id}/lab/cause">Symptoms &amp; causes quiz →</a>
+      </div>
+      <p class="wrap form-help">Chapter ${esc(chapter.number)} · ${esc(chapter.title)}</p>
+    `;
+  }
+  const bundle = state.symptomsGuideBundle;
+  if (!bundle) return `<div class="wrap"><p class="lede">Loading study guide...</p></div>`;
+  const { chapter, blocks } = bundle;
+  document.title = `Chapter ${chapter.number} symptoms guide — Network+`;
+  const totalTerms = blocks.reduce((sum, block) => sum + (block.terms || []).length, 0);
+  const sectionLinks = blocks.map((block) => `<a href="#section-${block.section.id}">${esc(block.section.code)}</a>`).join("");
+  const sectionsHtml = blocks.map((block) => {
+    const { toc, main } = renderSymptomsStudyBody(block);
+    const subToc = toc ? `<nav class="symptom-local-toc">${toc}</nav>` : "";
+    return `
+      <section class="symptom-chapter-block" id="section-${block.section.id}">
+        <header class="symptom-section-head">
+          <p class="brand">${esc(block.section.code)}</p>
+          <h2>${esc(block.section.title)}</h2>
+          ${subToc}
+        </header>
+        ${main}
+      </section>
+    `;
+  }).join("");
+  return `
+    <header class="hero symptom-hero">
+      <div class="wrap hero-inner">
+        <a class="back" href="#/">← All guides</a>
+        <p class="brand">Alternative study guide</p>
+        <h1>Chapter ${esc(chapter.number)} · Symptoms &amp; probable causes</h1>
+        <p>Sections ${SYMPTOMS_GUIDE_SECTION_CODES.join(", ")} — ${totalTerms} scenarios in story → cause order.</p>
+      </div>
+    </header>
+    ${sectionLinks ? `<nav class="toc" aria-label="Sections"><div class="wrap">${sectionLinks}</div></nav>` : ""}
+    <main class="wrap symptoms-guide">
+      ${renderSymptomsChapterToolbar(chapter, blocks, totalTerms)}
+      ${sectionsHtml}
+    </main>
+    <p class="wrap form-help">Chapter ${esc(chapter.number)} · ${esc(chapter.title)} · Open each section’s main page for term definitions and images.</p>
   `;
 }
 
@@ -2360,6 +2594,17 @@ async function onClick(event) {
     render({ scroll: "keep" });
     return;
   }
+  if (action === "symptom-toggle-mask") {
+    state.symptomsGuideMaskCauses = !state.symptomsGuideMaskCauses;
+    if (!state.symptomsGuideMaskCauses) symptomsGuideRevealedIds().clear();
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "symptom-reveal") {
+    symptomsGuideRevealedIds().add(Number(actionEl.dataset.id));
+    render({ scroll: "keep" });
+    return;
+  }
   if (action === "start-practice") {
     const mode = actionEl.dataset.mode
       || document.querySelector("input[name='practice-mode']:checked")?.value
@@ -2699,6 +2944,13 @@ window.addEventListener("hashchange", () => {
   if (route.name !== "sim") state.simSession = null;
   if (route.name !== "lab-order") state.methodologyLab = null;
   if (route.name !== "lab-cause") state.causeQuizRun = null;
+  if (route.name !== "guide-symptoms") {
+    state.symptomsGuideBundle = null;
+    state.symptomsGuideMaskCauses = false;
+    state.symptomsGuideRevealedIds = null;
+  } else if (route.scope !== "chapter") {
+    state.symptomsGuideBundle = null;
+  }
   state.drafts = {};
   loadRoute({ scroll: "top" });
 });
