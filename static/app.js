@@ -16,6 +16,9 @@ const state = {
   acronymBank: null,
   practiceTest: null,
   practiceRun: null,
+  simSession: null,
+  methodologyLab: null,
+  causeQuizRun: null,
 };
 
 const app = document.getElementById("app");
@@ -137,6 +140,11 @@ function parseHash() {
   const parts = (location.hash.replace(/^#/, "") || "/").split("/").filter(Boolean);
   if (parts[0] === "s" && parts[1] && /^\d+$/.test(parts[1])) {
     if (parts[2] === "quiz") return { name: "quiz", scope: "section", id: Number(parts[1]) };
+    if (parts[2] === "sim" && (parts[3] === "software" || parts[3] === "device")) {
+      return { name: "sim", id: Number(parts[1]), mode: parts[3] };
+    }
+    if (parts[2] === "lab" && parts[3] === "order") return { name: "lab-order", id: Number(parts[1]) };
+    if (parts[2] === "lab" && parts[3] === "cause") return { name: "lab-cause", id: Number(parts[1]) };
     return { name: "section", id: Number(parts[1]) };
   }
   if (parts[0] === "c" && parts[1] && /^\d+$/.test(parts[1]) && parts[2] === "quiz") {
@@ -275,7 +283,13 @@ function staticChapter(book, id) {
 async function loadFromApi(route) {
   if (route.name === "home") {
     state.tree = await api("/api/tree");
-  } else if (route.name === "section" || (route.name === "quiz" && route.scope === "section")) {
+  } else if (
+    route.name === "section"
+    || route.name === "sim"
+    || route.name === "lab-order"
+    || route.name === "lab-cause"
+    || (route.name === "quiz" && route.scope === "section")
+  ) {
     state.sectionData = await api(`/api/sections/${route.id}`);
   } else if (route.name === "quiz" && route.scope === "chapter") {
     state.chapterData = await api(`/api/chapters/${route.id}`);
@@ -286,7 +300,13 @@ function loadFromPage(route) {
   const book = catalog();
   if (!book) throw new Error("This page is missing its notes.");
   if (route.name === "home") state.tree = staticTree(book);
-  else if (route.name === "section" || (route.name === "quiz" && route.scope === "section")) {
+  else if (
+    route.name === "section"
+    || route.name === "sim"
+    || route.name === "lab-order"
+    || route.name === "lab-cause"
+    || (route.name === "quiz" && route.scope === "section")
+  ) {
     state.sectionData = staticSection(book, route.id);
   } else if (route.name === "quiz" && route.scope === "chapter") {
     state.chapterData = staticChapter(book, route.id);
@@ -380,11 +400,19 @@ function render(options = {}) {
   let content = "";
   if (route.name === "home") content = renderHome();
   else if (route.name === "section") content = renderSection();
+  else if (route.name === "sim") content = renderSim();
+  else if (route.name === "lab-order") content = renderLabOrder();
+  else if (route.name === "lab-cause") content = renderLabCause();
   else if (route.name === "practice") content = renderPracticeSetup();
   else if (route.name === "practice-run") content = renderPracticeRun();
   else content = renderQuiz(route);
   app.innerHTML = shell(content);
   window.scrollTo(0, y);
+  if (route.name === "sim") {
+    const input = document.getElementById("sim-input");
+    if (input && options.focusSim !== false) input.focus();
+    scrollSimTerminal();
+  }
   if (cursor !== null) {
     const next = document.getElementById("search");
     if (next) {
@@ -533,6 +561,11 @@ function renderSection() {
         <p>${esc(section.summary || "Terms and definitions for this section.")}</p>
         <div class="hero-cta">
           <a href="#/s/${section.id}/quiz">Practice quiz</a>
+          ${sectionHasSimulator(section) ? `
+            <a href="#/s/${section.id}/sim/software">Software tools simulator</a>
+            <a href="#/s/${section.id}/sim/device">Device commands simulator</a>
+          ` : ""}
+          ${sectionTroubleshootLabLinks(section)}
           <a class="ghost" href="#terms">Browse terms</a>
           ${state.editing ? `<button type="button" data-action="edit-section" data-id="${section.id}">Edit page</button><button type="button" data-action="new-category">Add category</button><button type="button" data-action="new-term">Add term</button>` : ""}
         </div>
@@ -1124,6 +1157,478 @@ function renderPracticeWhy(question) {
       <p class="practice-why-label">Why this is correct</p>
       <div class="definition">${paragraphs(text)}</div>
       ${renderPracticeRelated(question)}
+    </div>
+  `;
+}
+
+const SIM_SECTION_CODE = "5.5";
+const METHODOLOGY_SECTION_CODE = "5.1";
+const CAUSE_LAB_SECTION_CODES = ["4.1", "4.2", "4.3", "5.2", "5.3", "5.4"];
+const SIM_CATEGORY_NAMES = {
+  software: "Software Tools",
+  device: "Basic Networking Device Commands",
+};
+
+function sectionHasSimulator(section) {
+  return section && section.code === SIM_SECTION_CODE;
+}
+
+function sectionTroubleshootLabLinks(section) {
+  if (!section) return "";
+  if (section.code === METHODOLOGY_SECTION_CODE) {
+    return `<a href="#/s/${section.id}/lab/order">Order the methodology</a>`;
+  }
+  if (CAUSE_LAB_SECTION_CODES.includes(section.code)) {
+    const label = section.code.startsWith("4.") ? "Security scenarios quiz" : "Symptoms &amp; causes quiz";
+    return `<a href="#/s/${section.id}/lab/cause">${label}</a>`;
+  }
+  return "";
+}
+
+function methodologyCategories(data) {
+  return (data.categories || [])
+    .filter((category) => !category.parent_id)
+    .sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+}
+
+function ensureMethodologyLab(data) {
+  const steps = methodologyCategories(data);
+  const correctIds = steps.map((step) => Number(step.id));
+  if (
+    !state.methodologyLab
+    || state.methodologyLab.sectionId !== data.section.id
+    || state.methodologyLab.correctIds.join() !== correctIds.join()
+  ) {
+    state.methodologyLab = {
+      sectionId: data.section.id,
+      correctIds,
+      order: shuffle([...correctIds]),
+      result: null,
+    };
+  }
+  return { steps, lab: state.methodologyLab };
+}
+
+function methodologyCategoryById(steps, id) {
+  return steps.find((step) => Number(step.id) === Number(id));
+}
+
+function reorderMethodologyLab(fromId, toId) {
+  const lab = state.methodologyLab;
+  if (!lab || fromId === toId) return;
+  const order = [...lab.order];
+  const fromIndex = order.indexOf(fromId);
+  const toIndex = order.indexOf(toId);
+  if (fromIndex < 0 || toIndex < 0) return;
+  order.splice(fromIndex, 1);
+  order.splice(toIndex, 0, fromId);
+  lab.order = order;
+  lab.result = null;
+}
+
+function moveMethodologyLab(id, direction) {
+  const lab = state.methodologyLab;
+  if (!lab) return;
+  const index = lab.order.indexOf(id);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= lab.order.length) return;
+  const order = [...lab.order];
+  [order[index], order[target]] = [order[target], order[index]];
+  lab.order = order;
+  lab.result = null;
+}
+
+function checkMethodologyLab() {
+  const lab = state.methodologyLab;
+  if (!lab) return;
+  const correct = lab.order.every((id, index) => id === lab.correctIds[index]);
+  lab.result = correct ? "correct" : "wrong";
+  render({ scroll: "keep" });
+}
+
+function causeLabBank() {
+  return window.CAUSE_LAB_SCENARIOS || {};
+}
+
+function causeLabEntry(term) {
+  const custom = causeLabBank()[String(term.id)];
+  if (custom?.scenario && custom?.reason) return custom;
+  const name = String(term.name || "").trim().replace(/:+$/, "");
+  const note = stripNoteDefinition(term.definition);
+  return {
+    scenario: `Users report a problem on the network. ${note}`,
+    reason: `${name}: ${note.split(/(?<=[.!?])\s+/)[0] || note}`,
+  };
+}
+
+function buildCauseQuestions(terms) {
+  const usable = terms.filter((term) => term.name && term.definition);
+  return shuffle(usable).map((term) => {
+    const entry = causeLabEntry(term);
+    const others = shuffle(usable.filter((item) => item.id !== term.id)).slice(0, 3);
+    const choices = shuffle([term, ...others]).map((item) => ({
+      id: item.id,
+      reason: causeLabEntry(item).reason,
+    }));
+    return {
+      term,
+      choices,
+      scenario: entry.scenario,
+    };
+  });
+}
+
+function beginCauseQuiz(sectionId, terms) {
+  const questions = buildCauseQuestions(terms);
+  state.causeQuizRun = {
+    sectionId,
+    questions,
+    index: 0,
+    correct: 0,
+    revealed: false,
+    selected: null,
+    finished: false,
+    missed: [],
+  };
+  render({ scroll: "top" });
+}
+
+function revealCauseAnswer(choiceId) {
+  const run = state.causeQuizRun;
+  if (!run || run.revealed || run.finished) return;
+  const question = run.questions[run.index];
+  run.revealed = true;
+  run.selected = choiceId;
+  if (choiceId === question.term.id) run.correct += 1;
+  else run.missed.push(question.term);
+  render({ scroll: "keep" });
+}
+
+function renderLabOrder() {
+  const data = state.sectionData;
+  if (!data) return `<div class="wrap"><p class="lede">Loading lab...</p></div>`;
+  const { section, chapter } = data;
+  if (section.code !== METHODOLOGY_SECTION_CODE) {
+    return `<div class="wrap"><p class="banner">This lab is for section ${METHODOLOGY_SECTION_CODE}. <a href="#/s/${section.id}">Back</a></p></div>`;
+  }
+  const { steps, lab } = ensureMethodologyLab(data);
+  document.title = `${section.code} methodology lab — Network+`;
+  const items = lab.order.map((id, index) => {
+    const category = methodologyCategoryById(steps, id);
+    if (!category) return "";
+    const mark = lab.result === "correct" ? " order-ok" : lab.result === "wrong" && lab.correctIds[index] !== id ? " order-bad" : "";
+    return `
+      <li class="order-item${mark}" draggable="true" data-lab-draggable data-id="${category.id}">
+        <span class="order-grip" aria-hidden="true">⋮⋮</span>
+        <span class="order-num">${index + 1}.</span>
+        <span class="order-text">${esc(category.name)}</span>
+        <span class="order-actions">
+          <button type="button" class="mini" data-action="lab-order-move" data-id="${category.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+          <button type="button" class="mini" data-action="lab-order-move" data-id="${category.id}" data-dir="1" ${index === lab.order.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+        </span>
+      </li>
+    `;
+  }).join("");
+  const feedback = lab.result === "correct"
+    ? `<p class="banner good">Correct — you have all seven methodology steps in order.</p>`
+    : lab.result === "wrong"
+    ? `<p class="banner">Not quite. Steps in red are out of place. Keep rearranging and check again.</p>`
+    : `<p class="form-help">Drag rows or use the arrows. Order matches the CompTIA Network+ troubleshooting methodology.</p>`;
+  return `
+    <div class="wrap lab-page">
+      <a class="back" href="#/s/${section.id}">← ${esc(section.code)} ${esc(section.title)}</a>
+      <h1>Order the troubleshooting methodology</h1>
+      <p class="subtitle">Put the seven high-level steps in the correct sequence (5.1).</p>
+      ${feedback}
+      <div class="card order-card">
+        <ol class="order-list" id="methodology-list">${items}</ol>
+        <div class="btn-row">
+          <button class="btn" type="button" data-action="lab-order-check">Check order</button>
+          <button class="btn ghost" type="button" data-action="lab-order-shuffle">Shuffle</button>
+          <button class="btn ghost" type="button" data-action="lab-order-reset">Reset</button>
+        </div>
+      </div>
+      <p class="form-help">Chapter ${esc(chapter.number)} · ${esc(chapter.title)}</p>
+    </div>
+  `;
+}
+
+function renderLabCause() {
+  const data = state.sectionData;
+  if (!data) return `<div class="wrap"><p class="lede">Loading quiz...</p></div>`;
+  const { section, chapter, terms } = data;
+  if (!CAUSE_LAB_SECTION_CODES.includes(section.code)) {
+    return `<div class="wrap"><p class="banner">This quiz is for sections ${CAUSE_LAB_SECTION_CODES.join(", ")}. <a href="#/s/${section.id}">Back</a></p></div>`;
+  }
+  document.title = `${section.code} symptoms quiz — Network+`;
+  const body = state.causeQuizRun && state.causeQuizRun.sectionId === section.id
+    ? renderCauseQuizRun()
+    : renderCauseQuizSetup(section, terms);
+  return `
+    <div class="wrap lab-page quiz-wrap">
+      <a class="back" href="#/s/${section.id}">← ${esc(section.code)} ${esc(section.title)}</a>
+      <h1>Symptoms &amp; probable causes</h1>
+      <p class="subtitle">Each question is a short user or technician story. Pick the most likely reason.</p>
+      ${body}
+      <p class="form-help">Chapter ${esc(chapter.number)} · ${esc(chapter.title)}</p>
+    </div>
+  `;
+}
+
+function renderCauseQuizSetup(section, terms) {
+  const usable = terms.filter((term) => term.name && term.definition);
+  const count = usable.length;
+  return `
+    <div class="card">
+      <h2>${esc(section.code)} — ${esc(section.title)}</h2>
+      <p class="subtitle">${count} problem scenarios from this section—read the story, then choose the best explanation.</p>
+      ${count < 4 ? `<p class="banner">Need at least four terms with definitions to build this quiz.</p>` : `
+        <button class="btn" type="button" data-action="lab-start-cause">Start quiz</button>
+      `}
+    </div>
+  `;
+}
+
+function renderCauseQuizRun() {
+  const run = state.causeQuizRun;
+  if (run.finished) return renderCauseQuizScore();
+  const question = run.questions[run.index];
+  const total = run.questions.length;
+  const step = run.revealed ? run.index + 1 : run.index;
+  const percent = Math.round((step / total) * 100);
+  const choices = question.choices.map((choice, index) => {
+    let mark = "";
+    if (run.revealed && choice.id === question.term.id) mark = " correct";
+    else if (run.revealed && choice.id === run.selected) mark = " wrong";
+    const reason = choice.reason || choice.detail || choice.label || "";
+    return `
+      <button class="choice cause-choice-btn${mark}" type="button" data-action="lab-cause-answer" data-id="${choice.id}" ${run.revealed ? "disabled" : ""}>
+        <span class="key">${index + 1}</span>
+        <span class="cause-choice-reason">${esc(reason)}</span>
+      </button>
+    `;
+  }).join("");
+  const feedback = run.revealed ? `
+    <div class="feedback">
+      <strong>${esc(question.term.name)}</strong>
+      <div class="definition">${paragraphs(question.term.definition)}</div>
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="lab-cause-next">${run.index + 1 === total ? "See score" : "Next"}</button>
+      </div>
+    </div>
+  ` : "";
+  return `
+    <div class="card">
+      <div class="progress-meta"><span>Question ${run.index + 1} of ${total}</span><span>${run.correct} correct</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+      <p class="prompt">What is the most likely reason?</p>
+      <p class="stem cause-stem">${richText(question.scenario)}</p>
+      <div class="choices">${choices}</div>
+      ${feedback}
+    </div>
+  `;
+}
+
+function renderCauseQuizScore() {
+  const run = state.causeQuizRun;
+  const total = run.questions.length;
+  const missed = run.missed.map((term) => `
+    <li>
+      <strong>${esc(term.name)}</strong>
+      <div class="definition">${paragraphs(term.definition)}</div>
+    </li>
+  `).join("");
+  return `
+    <div class="card">
+      <p class="score">${run.correct} of ${total}</p>
+      <p class="subtitle">${run.correct === total ? "Nice work linking symptoms to causes." : "Review the missed scenarios below."}</p>
+      ${missed ? `<ul class="missed">${missed}</ul>` : ""}
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="lab-start-cause">Try again</button>
+      </div>
+    </div>
+  `;
+}
+
+function simEngine() {
+  return window.COMMAND_SIMULATOR || null;
+}
+
+function simTermsForMode(data, mode) {
+  const label = SIM_CATEGORY_NAMES[mode];
+  if (!data || !label) return [];
+  const categories = (data.categories || []).filter((category) => category.name === label);
+  const ids = new Set(categories.map((category) => Number(category.id)));
+  return (data.terms || []).filter((term) => ids.has(Number(term.category_id)));
+}
+
+function simLookupTerm(terms, key) {
+  if (!key || key === "help" || key === "clear") return null;
+  const hints = {
+    tracert: "traceroute",
+    ipconfig: "ip / ifconfig",
+    nmap: "nmap",
+    dig: "nslookup",
+    nslookup: "nslookup",
+    "show route": "show route",
+    "show interface": "show interface",
+    "show config": "show config",
+    "show mac-address-table": "show mac-address-table",
+    "show arp": "show arp",
+    "show vlan": "show vlan",
+    "show power": "show power",
+  };
+  const needle = (hints[key] || key).toLowerCase();
+  return terms.find((term) => term.name.toLowerCase().includes(needle)) || null;
+}
+
+function ensureSimSession(route) {
+  const engine = simEngine();
+  if (!engine) return null;
+  const same = state.simSession
+    && state.simSession.sectionId === route.id
+    && state.simSession.mode === route.mode;
+  if (!same) {
+    state.simSession = {
+      sectionId: route.id,
+      mode: route.mode,
+      lines: [{ type: "banner", text: engine.welcome(route.mode) }],
+      activeKey: null,
+    };
+  }
+  return state.simSession;
+}
+
+function scrollSimTerminal() {
+  const output = document.getElementById("sim-output");
+  if (output) output.scrollTop = output.scrollHeight;
+}
+
+function runSimCommand(line, options = {}) {
+  const route = parseHash();
+  if (route.name !== "sim") return;
+  const engine = simEngine();
+  const session = ensureSimSession(route);
+  if (!engine || !session) return;
+  const trimmed = String(line || "").trim();
+  if (!trimmed && !options.allowEmpty) return;
+  if (trimmed) {
+    session.lines.push({ type: "in", text: trimmed });
+    const result = engine.run(route.mode, trimmed);
+    if (result.clear) {
+      session.lines = [{ type: "banner", text: engine.welcome(route.mode) }];
+      session.activeKey = null;
+    } else {
+      session.activeKey = result.key;
+      if (result.output) {
+        session.lines.push({ type: result.error ? "err" : "out", text: result.output });
+      }
+    }
+  }
+  render({ scroll: "keep", focusSim: true });
+}
+
+function renderSimLine(line) {
+  if (line.type === "in") {
+    return `<div class="sim-line sim-in"><span class="sim-prompt-inline">${esc(simEngine()?.prompt(state.simSession?.mode) || ">")}</span> ${esc(line.text)}</div>`;
+  }
+  if (line.type === "banner") {
+    return `<p class="sim-line sim-banner">${esc(line.text)}</p>`;
+  }
+  const klass = line.type === "err" ? "sim-err" : "sim-out";
+  return `<pre class="sim-line ${klass}">${esc(line.text)}</pre>`;
+}
+
+function renderSimHelp(mode, terms, activeKey) {
+  const engine = simEngine();
+  const examples = engine ? engine.examples(mode) : [];
+  const activeTerm = simLookupTerm(terms, activeKey);
+  if (activeTerm) {
+    return `
+      <h2 class="sim-help-title">${esc(activeTerm.name)}</h2>
+      <div class="definition">${paragraphs(activeTerm.definition)}</div>
+      ${activeTerm.image_url && safeUrl(activeTerm.image_url) ? `
+        <button type="button" class="visual sim-thumb" data-action="zoom" data-src="${esc(safeUrl(activeTerm.image_url))}" data-caption="${esc(activeTerm.name)}">
+          <img src="${esc(safeUrl(activeTerm.image_url))}" alt="" referrerpolicy="no-referrer">
+        </button>
+      ` : ""}
+      <p class="form-help">Run another command or pick an example below.</p>
+    `;
+  }
+  return `
+    <h2 class="sim-help-title">${mode === "device" ? "Device commands" : "Software tools"}</h2>
+    <p class="sim-lede">Type a command in the terminal or click an example. After each run, this panel explains what that tool or command does using your section notes.</p>
+    <p class="form-help">Start with <button type="button" class="linkish" data-action="sim-run-cmd" data-cmd="help">help</button>.</p>
+  `;
+}
+
+function renderSimExamples(mode, terms) {
+  const engine = simEngine();
+  if (!engine) return "";
+  const chips = engine.examples(mode).map((item) => {
+    const term = simLookupTerm(terms, item.key);
+    const label = term ? term.name : item.example;
+    return `<button type="button" class="sim-chip" data-action="sim-run-cmd" data-cmd="${esc(item.example)}" title="${esc(item.example)}">${esc(label)}</button>`;
+  }).join("");
+  return chips ? `<div class="sim-chips" aria-label="Example commands">${chips}</div>` : "";
+}
+
+function renderSim() {
+  const route = parseHash();
+  const data = state.sectionData;
+  if (!data) return `<div class="wrap"><p class="lede">Loading simulator...</p></div>`;
+  const { section, chapter } = data;
+  if (!sectionHasSimulator(section)) {
+    return `<div class="wrap"><p class="banner">This simulator is only available for section ${SIM_SECTION_CODE}. <a href="#/s/${section.id}">Back to ${esc(section.code)}</a></p></div>`;
+  }
+  if (!simEngine()) {
+    return `<div class="wrap"><p class="banner">Simulator script missing. Refresh after updating static files.</p></div>`;
+  }
+  const session = ensureSimSession(route);
+  const terms = simTermsForMode(data, route.mode);
+  const modeLabel = route.mode === "device" ? "Basic Networking Device Commands" : "Software Tools";
+  const otherMode = route.mode === "device" ? "software" : "device";
+  const otherLabel = otherMode === "device" ? "Device commands" : "Software tools";
+  document.title = `${section.code} simulator — ${modeLabel} — Network+`;
+  const prompt = simEngine().prompt(route.mode);
+  return `
+    <div class="wrap sim-page">
+      <a class="back" href="#/s/${section.id}">← ${esc(section.code)} ${esc(section.title)}</a>
+      <header class="sim-header">
+        <p class="brand">${esc(section.code)} · Simulator</p>
+        <h1>${esc(modeLabel)}</h1>
+        <p class="sim-lede">Practice typing commands on the left. The right side explains each tool or command from your notes.</p>
+        <div class="sim-mode-tabs">
+          <a class="sim-tab${route.mode === "software" ? " on" : ""}" href="#/s/${section.id}/sim/software">Software tools</a>
+          <a class="sim-tab${route.mode === "device" ? " on" : ""}" href="#/s/${section.id}/sim/device">Device commands</a>
+        </div>
+      </header>
+      <div class="sim-layout">
+        <section class="sim-terminal card" aria-label="Command terminal">
+          <div class="sim-terminal-bar">
+            <span>Terminal</span>
+            <button type="button" class="mini ghost" data-action="sim-run-cmd" data-cmd="clear">Clear</button>
+          </div>
+          <div class="sim-output" id="sim-output">${session.lines.map((line) => renderSimLine(line)).join("")}</div>
+          <form class="sim-input-row" id="sim-form">
+            <label class="sim-prompt-label" for="sim-input">${esc(prompt)}</label>
+            <input id="sim-input" class="sim-input" type="text" name="command" autocomplete="off" spellcheck="false" placeholder="Type help">
+          </form>
+        </section>
+        <aside class="sim-help card" aria-label="Command explanation">
+          ${renderSimHelp(route.mode, terms, session.activeKey)}
+          <h3 class="sim-examples-heading">Try these</h3>
+          ${renderSimExamples(route.mode, terms)}
+          <h3 class="sim-examples-heading">All terms in this lab</h3>
+          <ul class="sim-term-list">
+            ${terms.map((term) => {
+              const note = stripNoteDefinition(term.definition);
+              return `<li><strong>${esc(term.name)}</strong> — ${esc(note.slice(0, 120))}${note.length > 120 ? "…" : ""}</li>`;
+            }).join("")}
+          </ul>
+        </aside>
+      </div>
+      <p class="form-help sim-foot">Chapter ${esc(chapter.number)} · ${esc(chapter.title)} · Switch labs: <a href="#/s/${section.id}/sim/${otherMode}">${esc(otherLabel)}</a></p>
     </div>
   `;
 }
@@ -1800,6 +2305,61 @@ async function onClick(event) {
     document.getElementById("restore-file").click();
     return;
   }
+  if (action === "sim-run-cmd") {
+    runSimCommand(actionEl.dataset.cmd || "");
+    return;
+  }
+  if (action === "lab-order-check") {
+    checkMethodologyLab();
+    return;
+  }
+  if (action === "lab-order-shuffle") {
+    const lab = state.methodologyLab;
+    if (lab) {
+      lab.order = shuffle([...lab.correctIds]);
+      lab.result = null;
+      render({ scroll: "keep" });
+    }
+    return;
+  }
+  if (action === "lab-order-reset") {
+    const lab = state.methodologyLab;
+    if (lab) {
+      lab.order = [...lab.correctIds];
+      lab.result = null;
+      render({ scroll: "keep" });
+    }
+    return;
+  }
+  if (action === "lab-order-move") {
+    moveMethodologyLab(Number(actionEl.dataset.id), Number(actionEl.dataset.dir));
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "lab-start-cause") {
+    const data = state.sectionData;
+    if (!data) return;
+    beginCauseQuiz(data.section.id, data.terms || []);
+    return;
+  }
+  if (action === "lab-cause-answer") {
+    revealCauseAnswer(Number(actionEl.dataset.id));
+    return;
+  }
+  if (action === "lab-cause-next") {
+    const run = state.causeQuizRun;
+    if (!run || !run.revealed) return;
+    if (run.index + 1 >= run.questions.length) {
+      run.finished = true;
+      render({ scroll: "keep" });
+      return;
+    }
+    run.index += 1;
+    run.revealed = false;
+    run.selected = null;
+    render({ scroll: "keep" });
+    return;
+  }
   if (action === "start-practice") {
     const mode = actionEl.dataset.mode
       || document.querySelector("input[name='practice-mode']:checked")?.value
@@ -1941,6 +2501,13 @@ function revealAnswer(choiceId) {
 }
 
 async function onSubmit(event) {
+  if (event.target.id === "sim-form") {
+    event.preventDefault();
+    const input = event.target.querySelector("#sim-input");
+    runSimCommand(input?.value || "");
+    if (input) input.value = "";
+    return;
+  }
   const form = event.target.closest("form[data-form]");
   if (!form) return;
   event.preventDefault();
@@ -2069,8 +2636,45 @@ document.getElementById("restore-file").addEventListener("change", async (event)
   }
 });
 
+let labDragId = null;
+
+function onLabDragStart(event) {
+  const row = event.target.closest("[data-lab-draggable]");
+  if (!row || parseHash().name !== "lab-order") return;
+  labDragId = Number(row.dataset.id);
+  event.dataTransfer.effectAllowed = "move";
+  row.classList.add("order-dragging");
+}
+
+function onLabDragEnd(event) {
+  event.target.closest("[data-lab-draggable]")?.classList.remove("order-dragging");
+  labDragId = null;
+}
+
+function onLabDragOver(event) {
+  if (parseHash().name !== "lab-order") return;
+  const row = event.target.closest("[data-lab-draggable]");
+  if (!row) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+}
+
+function onLabDrop(event) {
+  if (parseHash().name !== "lab-order") return;
+  const row = event.target.closest("[data-lab-draggable]");
+  if (!row || labDragId == null) return;
+  event.preventDefault();
+  reorderMethodologyLab(labDragId, Number(row.dataset.id));
+  labDragId = null;
+  render({ scroll: "keep" });
+}
+
 app.addEventListener("click", onClick);
 app.addEventListener("submit", onSubmit);
+app.addEventListener("dragstart", onLabDragStart);
+app.addEventListener("dragend", onLabDragEnd);
+app.addEventListener("dragover", onLabDragOver);
+app.addEventListener("drop", onLabDrop);
 app.addEventListener("input", onInput);
 app.addEventListener("change", (event) => {
   if (event.target.matches("input[name='quiz-pool'], input[name='quiz-acronym-chapter']")) {
@@ -2092,6 +2696,9 @@ window.addEventListener("hashchange", () => {
   state.quizRun = null;
   state.acronymBank = null;
   if (route.name !== "practice-run") state.practiceRun = null;
+  if (route.name !== "sim") state.simSession = null;
+  if (route.name !== "lab-order") state.methodologyLab = null;
+  if (route.name !== "lab-cause") state.causeQuizRun = null;
   state.drafts = {};
   loadRoute({ scroll: "top" });
 });
