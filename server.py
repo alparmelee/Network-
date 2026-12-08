@@ -934,6 +934,11 @@ class Handler(BaseHTTPRequestHandler):
             ".json": "application/json; charset=utf-8",
             ".svg": "image/svg+xml",
             ".png": "image/png",
+            ".webp": "image/webp",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".gif": "image/gif",
+            ".jfif": "image/jpeg",
         }
         body = file_path.read_bytes()
         self.send_response(200)

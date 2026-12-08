@@ -49,6 +49,41 @@ function safeUrl(value) {
   return "";
 }
 
+function staticAssetPrefix() {
+  if (typeof document === "undefined") return "static/";
+  return document.querySelector('script[src^="static/"], script[src*="/static/"]') ? "static/" : "";
+}
+
+function resolveImageUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const remote = safeUrl(raw);
+  if (remote) return remote;
+  if (/[\s<>"]/.test(raw) || raw.includes("://")) return "";
+  if (/\.(webp|png|jpe?g|gif|jfif)(\?.*)?$/i.test(raw)) {
+    const path = raw.replace(/^\.\//, "").replace(/^static\//, "");
+    if (path.startsWith("troubleshoot-images/")) return `${staticAssetPrefix()}${path}`;
+    return raw.replace(/^\.\//, "");
+  }
+  return "";
+}
+
+function termImageUrl(term, options = {}) {
+  if (!term) return "";
+  if (options.troubleshoot) {
+    const local = window.TROUBLESHOOT_TERM_IMAGES && window.TROUBLESHOOT_TERM_IMAGES[String(term.id)];
+    if (local) return resolveImageUrl(local);
+    return "";
+  }
+  return resolveImageUrl(term.image_url);
+}
+
+function renderTermVisual(term, caption = term?.name, options = {}) {
+  const image = termImageUrl(term, options);
+  if (!image) return options.troubleshoot ? "" : `<div class="visual empty">No image</div>`;
+  return `<button class="visual" type="button" data-action="zoom" data-src="${esc(image)}" data-caption="${esc(caption)}" aria-label="View larger image"><img src="${esc(image)}" alt="" referrerpolicy="no-referrer"></button>`;
+}
+
 function formatInline(text) {
   return esc(text).replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
 }
@@ -992,13 +1027,9 @@ function categorySelect(selected) {
 
 function renderTerm(term, index, total, groupKey = "") {
   if (state.editing) return renderTermEditor(term, index, total, groupKey);
-  const image = safeUrl(term.image_url);
-  const visual = image
-    ? `<button class="visual" type="button" data-action="zoom" data-src="${esc(image)}" data-caption="${esc(term.name)}"><img src="${esc(image)}" alt="${esc(term.name)}" referrerpolicy="no-referrer"></button>`
-    : `<div class="visual empty">No image</div>`;
   return `
     <article class="term" id="term-${term.id}">
-      ${visual}
+      ${renderTermVisual(term)}
       <div class="body">
         <h3>${esc(term.name)}</h3>
         <div class="definition">${paragraphs(term.definition)}</div>
@@ -1009,11 +1040,8 @@ function renderTerm(term, index, total, groupKey = "") {
 
 function renderTermEditor(term, index, total, groupKey = "") {
   const values = termDraft(term);
-  const image = safeUrl(values.image_url);
   const caption = values.name || "Term";
-  const visual = image
-    ? `<button class="visual" type="button" data-action="zoom" data-src="${esc(image)}" data-caption="${esc(caption)}"><img src="${esc(image)}" alt="${esc(caption)}" referrerpolicy="no-referrer"></button>`
-    : `<div class="visual empty">No image</div>`;
+  const visual = renderTermVisual(term ? { ...term, image_url: values.image_url } : { image_url: values.image_url }, caption);
   const sectionId = state.sectionData.section.id;
   return `
     <form class="term term-edit" data-form="term" data-id="${term ? term.id : ""}" id="${term ? `term-${term.id}` : "new-term"}">
@@ -1475,6 +1503,8 @@ function renderCauseQuizRun() {
       </button>
     `;
   }).join("");
+  const quizVisual = renderTermVisual(question.term, question.term.name, { troubleshoot: true });
+  const quizFigure = quizVisual ? `<div class="cause-quiz-visual">${quizVisual}</div>` : "";
   const feedback = run.revealed ? `
     <div class="feedback">
       <strong>${esc(question.term.name)}</strong>
@@ -1489,6 +1519,7 @@ function renderCauseQuizRun() {
       <div class="progress-meta"><span>Question ${run.index + 1} of ${total}</span><span>${run.correct} correct</span></div>
       <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
       <p class="prompt">What is the most likely reason?</p>
+      ${quizFigure}
       <p class="stem cause-stem">${richText(question.scenario)}</p>
       <div class="choices">${choices}</div>
       ${feedback}
@@ -1536,14 +1567,23 @@ function renderSymptomsStudyCard(term) {
         <div class="definition">${paragraphs(term.definition)}</div>
       </details>`
   : "";
+  const studyImage = termImageUrl(term, { troubleshoot: true }) || termImageUrl(term);
+  const visual = studyImage
+    ? `<div class="symptom-visual">${renderTermVisual({ ...term, image_url: studyImage }, term.name)}</div>`
+    : "";
   return `
     <article class="symptom-card" id="symptom-${term.id}">
-      <h3 class="symptom-term">${esc(term.name)}</h3>
-      <p class="symptom-label">What you might see</p>
-      <div class="symptom-scenario">${richText(entry.scenario)}</div>
-      <p class="symptom-label">Probable cause</p>
-      <div class="symptom-cause${masked ? " is-masked" : ""}">${causeBody}</div>
-      ${noteBlock}
+      <div class="symptom-card-grid">
+        <div class="symptom-card-copy">
+          <h3 class="symptom-term">${esc(term.name)}</h3>
+          <p class="symptom-label">What you might see</p>
+          <div class="symptom-scenario">${richText(entry.scenario)}</div>
+          <p class="symptom-label">Probable cause</p>
+          <div class="symptom-cause${masked ? " is-masked" : ""}">${causeBody}</div>
+          ${noteBlock}
+        </div>
+        ${visual}
+      </div>
     </article>
   `;
 }
@@ -2374,7 +2414,7 @@ function closeLightbox() {
 }
 
 function openLightbox(src, caption) {
-  const image = safeUrl(src);
+  const image = resolveImageUrl(src) || safeUrl(src);
   if (!image) return;
   lightbox.innerHTML = `
     <button type="button" data-close="lightbox" aria-label="Close">×</button>
@@ -2815,7 +2855,7 @@ function updateTermImage(form) {
   const slot = form.querySelector(".inline-image");
   const current = slot?.querySelector(".visual");
   if (!slot || !current) return;
-  const image = safeUrl(form.querySelector("[name='image_url']").value.trim());
+  const image = resolveImageUrl(form.querySelector("[name='image_url']").value.trim());
   const name = form.querySelector("[name='name']").value || "Term";
   const next = document.createElement(image ? "button" : "div");
   if (image) {

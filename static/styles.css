@@ -315,12 +315,18 @@ a { color: var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: zoom-in;
+}
+.visual:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .visual img {
   width: 100%;
   height: 170px;
   object-fit: contain;
   background: #f7f8f4;
+  pointer-events: none;
 }
 .visual.empty, .visual.broken {
   color: var(--muted);
@@ -813,6 +819,13 @@ button.linkish {
   font-size: 1rem;
   line-height: 1.55;
 }
+.cause-quiz-visual {
+  margin: 0.75rem 0 1rem;
+  max-width: 360px;
+}
+.cause-quiz-visual .visual img {
+  height: 220px;
+}
 .choice.cause-choice-btn {
   align-items: flex-start;
   text-align: left;
@@ -894,6 +907,52 @@ button.linkish {
   border-radius: var(--radius);
   padding: 1rem 1.1rem;
   margin-bottom: 0.75rem;
+}
+.symptom-card-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 340px);
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+.symptom-card-copy {
+  min-width: 0;
+}
+.symptom-visual .visual {
+  min-height: 220px;
+}
+.symptom-visual .visual img {
+  height: 280px;
+  pointer-events: none;
+}
+.symptom-visual .visual::after {
+  content: "Click to enlarge";
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(247, 248, 244, 0.92);
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.symptom-visual .visual {
+  position: relative;
+}
+@media (max-width: 720px) {
+  .symptom-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .symptom-visual .visual {
+    max-width: none;
+    min-height: 200px;
+  }
+  .symptom-visual .visual img {
+    height: 240px;
+  }
 }
 .symptom-term {
   margin: 0 0 0.65rem;
