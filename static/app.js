@@ -1503,8 +1503,6 @@ function renderCauseQuizRun() {
       </button>
     `;
   }).join("");
-  const quizVisual = renderTermVisual(question.term, question.term.name, { troubleshoot: true });
-  const quizFigure = quizVisual ? `<div class="cause-quiz-visual">${quizVisual}</div>` : "";
   const feedback = run.revealed ? `
     <div class="feedback">
       <strong>${esc(question.term.name)}</strong>
@@ -1519,7 +1517,6 @@ function renderCauseQuizRun() {
       <div class="progress-meta"><span>Question ${run.index + 1} of ${total}</span><span>${run.correct} correct</span></div>
       <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
       <p class="prompt">What is the most likely reason?</p>
-      ${quizFigure}
       <p class="stem cause-stem">${richText(question.scenario)}</p>
       <div class="choices">${choices}</div>
       ${feedback}

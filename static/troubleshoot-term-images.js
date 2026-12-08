@@ -1,4 +1,4 @@
-/** Local troubleshoot images (symptoms study guide & quiz; term id -> path). */
+/** Local troubleshoot images (symptoms study guide only; term id -> path). */
 window.TROUBLESHOOT_TERM_IMAGES = {
   "388": "troubleshoot-images/388-single-mode-vs-multimode-fiber-webp.webp",
   "389": "troubleshoot-images/389-category-standards-webp.webp",

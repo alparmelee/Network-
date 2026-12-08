@@ -83,7 +83,7 @@ def main() -> None:
 
     js_payload = json.dumps(js_map, indent=2)
     JS_OUT.write_text(
-        "/** Local troubleshoot images (symptoms study guide & quiz; term id -> path). */\n"
+        "/** Local troubleshoot images (symptoms study guide only; term id -> path). */\n"
         f"window.TROUBLESHOOT_TERM_IMAGES = {js_payload};\n",
         encoding="utf-8",
     )
