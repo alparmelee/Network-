@@ -43,6 +43,18 @@ MAP = {
     417: "Incorrect parameters.webp",
     418: "Duplicate IP address.webp",
     419: "Duplicate IP address.webp",
+    # 5.4 Performance Issues
+    420: "Congestion and Contention.webp",
+    421: "Bottlenecking.webp",
+    422: "Bandwidth vs. Throughput Capacity.webp",
+    423: "Latency.webp",
+    424: "Packet Loss.webp",
+    425: "Jitter.jfif",
+    426: "Interference and Channel Overlap.jfif",
+    427: "Signal Degradation and Loss (Attenuation).webp",
+    428: "Insufficient Wireless Coverage.webp",
+    429: "Client Disassociation Issues.webp",
+    430: "Roaming Misconfiguration.webp",
 }
 
 
@@ -71,7 +83,7 @@ def main() -> None:
 
     js_payload = json.dumps(js_map, indent=2)
     JS_OUT.write_text(
-        "/** Local troubleshoot images (symptoms quiz only; term id -> path). */\n"
+        "/** Local troubleshoot images (symptoms study guide & quiz; term id -> path). */\n"
         f"window.TROUBLESHOOT_TERM_IMAGES = {js_payload};\n",
         encoding="utf-8",
     )

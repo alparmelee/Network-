@@ -1,4 +1,4 @@
-/** Local troubleshoot images for Network+ 5.2–5.3 terms (term id -> path). */
+/** Local troubleshoot images (symptoms study guide & quiz; term id -> path). */
 window.TROUBLESHOOT_TERM_IMAGES = {
   "388": "troubleshoot-images/388-single-mode-vs-multimode-fiber-webp.webp",
   "389": "troubleshoot-images/389-category-standards-webp.webp",
@@ -31,5 +31,16 @@ window.TROUBLESHOOT_TERM_IMAGES = {
   "416": "troubleshoot-images/416-address-pool-exhaustion-webp.webp",
   "417": "troubleshoot-images/417-incorrect-parameters-webp.webp",
   "418": "troubleshoot-images/418-duplicate-ip-address-webp.webp",
-  "419": "troubleshoot-images/419-duplicate-ip-address-webp.webp"
+  "419": "troubleshoot-images/419-duplicate-ip-address-webp.webp",
+  "420": "troubleshoot-images/420-congestion-and-contention-webp.webp",
+  "421": "troubleshoot-images/421-bottlenecking-webp.webp",
+  "422": "troubleshoot-images/422-bandwidth-vs-throughput-capacity-webp.webp",
+  "423": "troubleshoot-images/423-latency-webp.webp",
+  "424": "troubleshoot-images/424-packet-loss-webp.webp",
+  "425": "troubleshoot-images/425-jitter-jfif.jfif",
+  "426": "troubleshoot-images/426-interference-and-channel-overlap-jfif.jfif",
+  "427": "troubleshoot-images/427-signal-degradation-and-loss-attenuation-webp.webp",
+  "428": "troubleshoot-images/428-insufficient-wireless-coverage-webp.webp",
+  "429": "troubleshoot-images/429-client-disassociation-issues-webp.webp",
+  "430": "troubleshoot-images/430-roaming-misconfiguration-webp.webp"
 };
