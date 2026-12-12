@@ -1419,7 +1419,7 @@ window.NETWORK_PLUS = {
               "section_id": 7,
               "name": "Classless Inter-domain Routing (CIDR)",
               "definition": "Adopted in 1993 to eliminate rigid class boundaries, CIDR uses a shorthand slash notation (e.g., /24) to indicate the exact number of bits allocated to the subnet mask (matching decimal equivalents like 255.255.255.0)",
-              "image_url": "https://pacificconnect.co/wp-content/uploads/2024/10/Classless-Inter-Domain-Routing.png",
+              "image_url": "review-images/cidr-subnetting-prefix-length.webp",
               "sort_order": 14,
               "category_id": 25
             },
@@ -1775,7 +1775,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Dynamic - Border Gateway Protocol (BGP)",
               "definition": "An exterior gateway protocol designed to route traffic between different autonomous systems across wide area networks and the public internet.",
-              "image_url": "https://www.cloudns.net/blog/wp-content/uploads/2024/08/BGP-ClouDNS-1024x576.png",
+              "image_url": "review-images/bgp.webp",
               "sort_order": 2,
               "category_id": 32
             },
@@ -1784,7 +1784,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Dynamic - Enhanced Interior Gateway Routing Protocol (EIGRP)",
               "definition": "A fast-converging protocol that optimizes network bandwidth and is popular in Cisco-centric environments.",
-              "image_url": "https://networkwalks.com/wp-content/uploads/2022/04/enhanced-interior-gateway-protocol-as-1.png",
+              "image_url": "review-images/eigrp.jpeg",
               "sort_order": 3,
               "category_id": 32
             },
@@ -1793,7 +1793,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Dynamic - Open Shortest Path First (OSPF)",
               "definition": "An open standard, link-state routing protocol used within an autonomous system across various manufacturers' hardware, calculating optimal paths based on link costs.",
-              "image_url": "https://s8185.pcdn.co/wp-content/uploads/2013/10/54.png",
+              "image_url": "review-images/ospf.webp",
               "sort_order": 4,
               "category_id": 32
             },
@@ -1802,7 +1802,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Prefix Length",
               "definition": "The router first looks for the most specific route by checking the subnet mask length. Longer prefix lengths (e.g., a /32 host route over a /24 network route) take precedence.",
-              "image_url": "https://sps-support.honeywell.com/servlet/rtaImage?eid=ka0Hr000002aNQs&feoid=00N6A00000NdlS0&refid=0EM2G000002qxvF",
+              "image_url": "review-images/route-selection-by-prefix-length.webp",
               "sort_order": 5,
               "category_id": 33
             },
@@ -1811,7 +1811,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Administrative Distance",
               "definition": "Measures the trustworthiness or priority of the route source. Lower administrative distances are preferred. For example, directly connected routes have an administrative distance of 0, static routes have 1, EIGRP is 90, and OSPF is 110.",
-              "image_url": "https://www.flackbox.com/wp-content/uploads/2020/03/word-image-4.webp",
+              "image_url": "review-images/admin-distance.webp",
               "sort_order": 6,
               "category_id": 33
             },
@@ -1820,7 +1820,7 @@ window.NETWORK_PLUS = {
               "section_id": 9,
               "name": "Metric",
               "definition": "An internal value used by a specific routing protocol to rank paths (e.g., hop count in RIP or link cost in OSPF). Lower metrics are preferred, though metrics cannot be compared across different routing protocols.",
-              "image_url": "https://i.pcmag.com/imagery/encyclopedia-terms/hop-count-hop.fit_lim.size_1050x.gif",
+              "image_url": "review-images/routing-metrics.webp",
               "sort_order": 7,
               "category_id": 33
             },
@@ -1972,7 +1972,7 @@ window.NETWORK_PLUS = {
               "section_id": 10,
               "name": "Link Aggregation (LAG / Port Bonding)",
               "definition": "Combines multiple physical switch interfaces into a single logical high-bandwidth channel. Protocols like LACP (Link Aggregation Control Protocol) automatically configure and manage these aggregated links between devices.",
-              "image_url": "https://nybsys.com/wp-content/uploads/2024/11/What-is-link-Aggregation.webp",
+              "image_url": "review-images/link-aggregation.webp",
               "sort_order": 6,
               "category_id": 38
             },
@@ -2676,7 +2676,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "Service-Level Agreement (SLA)",
               "definition": "A contractual agreement defining the minimum level of service required from a third-party vendor or service provider, such as maintaining 99.99% uptime or enforcing maximum unscheduled downtime limits.",
-              "image_url": "https://infraon.io/blog/wp-content/uploads/2025/03/Service-Level-Agreement-SLA-Learn-About-it-in-2023.png.webp",
+              "image_url": "review-images/sla.webp",
               "sort_order": 10,
               "category_id": 54
             },
@@ -2748,7 +2748,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "Request Process Tracking / Service Request",
               "definition": "Handled through help desks where incoming issues or requests are entered into a centralized ticket tracking system, triaged, assigned for resolution, and closed.",
-              "image_url": "https://tkahub.s3.eu-west-2.amazonaws.com/uploads/blog/8875bcb3-9cf4-43eb-a0e3-1b1ad03affc3.png",
+              "image_url": "review-images/change-management-vs-service-request.webp",
               "sort_order": 18,
               "category_id": 56
             },
@@ -5331,7 +5331,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Link Layer Discovery Protocol (LLDP) / Cisco Discovery Protocol (CDP)",
               "definition": "Protocols used to automatically gather switch configuration details, native VLANs, and port information without needing to log directly into the device (LLDP is vendor-neutral, while CDP is proprietary to Cisco).",
-              "image_url": "https://images.ctfassets.net/aoyx73g9h2pg/2OmvCnaVHsliSh3aiAbie9/54890665a2bb3b46f1f8457ebf88ca27/What-is-LLDP-Protocol-Diagram.jpg",
+              "image_url": "review-images/lldp-vs-cdp.jpeg",
               "sort_order": 9,
               "category_id": 122
             },
@@ -5376,7 +5376,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Wi-Fi Analyzer / Spectrum Analyzer",
               "definition": "Surveys wireless coverage, channel strengths, signal-to-noise ratios, and third-party interference across wireless frequencies.",
-              "image_url": "https://dmbqjg4u3rv3k.cloudfront.net/images/laptops/windows-laptop-touchstone-plus-device-815x475.png",
+              "image_url": "review-images/wi-fi-analyzer-vs-spectrum-analyzer.webp",
               "sort_order": 14,
               "category_id": 123
             },
@@ -5385,7 +5385,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Visual Fault Locator",
               "definition": "A specialized laser \"flashlight\" used to visually spot breaks or high-stress bends in fiber optic cables where light leaks out.",
-              "image_url": "https://resource.fs.com/mall/Visual-Fault-Locators/800x800/20220527110918_157_35388.jpg",
+              "image_url": "review-images/vfl-fiber-optic-fault-and-break-detection.webp",
               "sort_order": 15,
               "category_id": 123
             },
@@ -5451,6 +5451,248 @@ window.NETWORK_PLUS = {
               "image_url": "https://images.squarespace-cdn.com/content/v1/5d38a6a24af5650001b6f7bb/ee6ebd96-39fe-4771-b0fb-95520de36597/show-power-inline-9210axi-30watt.PNG",
               "sort_order": 22,
               "category_id": 124
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "number": 7,
+      "title": "Memory Holes Review",
+      "summary": "Quick visual review for topics that are easy to forget before the exam.",
+      "exam_percent": null,
+      "sort_order": 6,
+      "sections": [
+        {
+          "id": 27,
+          "chapter_id": 7,
+          "code": "7.1",
+          "title": "Memory Holes Review",
+          "summary": "Image-first recap of collision vs. broadcast domains, routing decisions, subnetting, operations, and tools.",
+          "sort_order": 0,
+          "categories": [
+            {
+              "id": 148,
+              "section_id": 27,
+              "name": "Collision & broadcast domains",
+              "summary": "",
+              "sort_order": 0,
+              "parent_id": null
+            },
+            {
+              "id": 149,
+              "section_id": 27,
+              "name": "Routing tie-breakers",
+              "summary": "",
+              "sort_order": 1,
+              "parent_id": null
+            },
+            {
+              "id": 150,
+              "section_id": 27,
+              "name": "Subnetting",
+              "summary": "",
+              "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 151,
+              "section_id": 27,
+              "name": "Operations",
+              "summary": "",
+              "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 152,
+              "section_id": 27,
+              "name": "Tools & switching",
+              "summary": "",
+              "sort_order": 4,
+              "parent_id": null
+            }
+          ],
+          "terms": [
+            {
+              "id": 609,
+              "section_id": 27,
+              "name": "Collisions and Broadcast Explained Simply",
+              "definition": "**Collision domain:** devices whose frames can collide with each other on shared media.\n\n**Broadcast domain:** devices that receive each other's broadcast frames.\n\nHubs and repeaters do not split either domain. Switches split collision domains (per port) but share one broadcast domain until VLANs are used. Routers split broadcast domains at each routed interface.",
+              "image_url": "review-images/collisions-and-broadcast-explained-simply.webp",
+              "sort_order": 0,
+              "category_id": 148
+            },
+            {
+              "id": 610,
+              "section_id": 27,
+              "name": "Hub — Collisions and Broadcast",
+              "definition": "A **hub** (Layer 1) forwards bits to all ports. Every connected device shares **one collision domain** and **one broadcast domain**. Only one conversation at a time on half-duplex; collisions affect everyone.",
+              "image_url": "review-images/hub-collisions-and-broadcast.webp",
+              "sort_order": 1,
+              "category_id": 148
+            },
+            {
+              "id": 611,
+              "section_id": 27,
+              "name": "Switch — Collisions and Broadcast",
+              "definition": "A **switch** (Layer 2) forwards frames by MAC address. Each switch port is typically its own **collision domain**, but the whole switch (one VLAN) is usually **one broadcast domain**.",
+              "image_url": "review-images/switch-collisions-and-broadcast.webp",
+              "sort_order": 2,
+              "category_id": 148
+            },
+            {
+              "id": 612,
+              "section_id": 27,
+              "name": "Router — Collisions and Broadcast",
+              "definition": "A **router** (Layer 3) forwards packets between networks. **Each routed interface is a separate broadcast domain**. Routers do not extend Ethernet collision domains across subnets.",
+              "image_url": "review-images/router-collisions-and-broadcast.webp",
+              "sort_order": 3,
+              "category_id": 148
+            },
+            {
+              "id": 613,
+              "section_id": 27,
+              "name": "VLAN — Collisions and Broadcast",
+              "definition": "**VLANs** on a switch create separate **broadcast domains** without extra hardware. Collision domains remain per port; broadcasts stay inside the VLAN ID assigned to the port.",
+              "image_url": "review-images/vlan-collisions-and-broadcast.jpeg",
+              "sort_order": 4,
+              "category_id": 148
+            },
+            {
+              "id": 614,
+              "section_id": 27,
+              "name": "Dynamic — Border Gateway Protocol (BGP)",
+              "definition": "An exterior gateway protocol designed to route traffic between different autonomous systems across wide area networks and the public internet.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/bgp.webp",
+              "sort_order": 5,
+              "category_id": 149
+            },
+            {
+              "id": 615,
+              "section_id": 27,
+              "name": "Dynamic — Enhanced Interior Gateway Routing Protocol (EIGRP)",
+              "definition": "A fast-converging protocol that optimizes network bandwidth and is popular in Cisco-centric environments.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/eigrp.jpeg",
+              "sort_order": 6,
+              "category_id": 149
+            },
+            {
+              "id": 616,
+              "section_id": 27,
+              "name": "Dynamic — Open Shortest Path First (OSPF)",
+              "definition": "An open standard, link-state routing protocol used within an autonomous system across various manufacturers' hardware, calculating optimal paths based on link costs.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/ospf.webp",
+              "sort_order": 7,
+              "category_id": 149
+            },
+            {
+              "id": 617,
+              "section_id": 27,
+              "name": "Prefix Length (Route Selection)",
+              "definition": "The router first looks for the most specific route by checking the subnet mask length. Longer prefix lengths (e.g., a /32 host route over a /24 network route) take precedence.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/route-selection-by-prefix-length.webp",
+              "sort_order": 8,
+              "category_id": 149
+            },
+            {
+              "id": 618,
+              "section_id": 27,
+              "name": "Administrative Distance",
+              "definition": "Measures the trustworthiness or priority of the route source. Lower administrative distances are preferred. For example, directly connected routes have an administrative distance of 0, static routes have 1, EIGRP is 90, and OSPF is 110.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/admin-distance.webp",
+              "sort_order": 9,
+              "category_id": 149
+            },
+            {
+              "id": 619,
+              "section_id": 27,
+              "name": "Metric",
+              "definition": "An internal value used by a specific routing protocol to rank paths (e.g., hop count in RIP or link cost in OSPF). Lower metrics are preferred, though metrics cannot be compared across different routing protocols.\n\n**See also:** Section 2.1 in the main guides.",
+              "image_url": "review-images/routing-metrics.webp",
+              "sort_order": 10,
+              "category_id": 149
+            },
+            {
+              "id": 620,
+              "section_id": 27,
+              "name": "Classless Inter-domain Routing (CIDR)",
+              "definition": "Adopted in 1993 to eliminate rigid class boundaries, CIDR uses a shorthand slash notation (e.g., /24) to indicate the exact number of bits allocated to the subnet mask (matching decimal equivalents like 255.255.255.0)\n\n**See also:** Section 1.7 in the main guides.",
+              "image_url": "review-images/cidr-subnetting-prefix-length.webp",
+              "sort_order": 11,
+              "category_id": 150
+            },
+            {
+              "id": 621,
+              "section_id": 27,
+              "name": "CIDR — Most Efficient Subnet",
+              "definition": "Pick the **longest prefix (smallest subnet)** that still fits the required host count—no wasted addresses. Compare host bits needed (2^n − 2 usable) to the slash notation (/24, /25, etc.) when designing subnets.",
+              "image_url": "review-images/cidr-most-efficient-subnet.webp",
+              "sort_order": 12,
+              "category_id": 150
+            },
+            {
+              "id": 622,
+              "section_id": 27,
+              "name": "BCP vs. DRP",
+              "definition": "**Business Continuity Plan (BCP):** keeps critical operations running during a disruption (people, processes, alternate sites).\n\n**Disaster Recovery Plan (DRP):** restores IT systems and data after a major outage (backups, RPO/RTO, failover sites). DR is a subset of broader business continuity.",
+              "image_url": "review-images/bcp-vs-drp.webp",
+              "sort_order": 13,
+              "category_id": 151
+            },
+            {
+              "id": 623,
+              "section_id": 27,
+              "name": "Service-Level Agreement (SLA)",
+              "definition": "A contractual agreement defining the minimum level of service required from a third-party vendor or service provider, such as maintaining 99.99% uptime or enforcing maximum unscheduled downtime limits.\n\n**See also:** Section 3.1 in the main guides.",
+              "image_url": "review-images/sla.webp",
+              "sort_order": 14,
+              "category_id": 151
+            },
+            {
+              "id": 624,
+              "section_id": 27,
+              "name": "Change Management vs. Service Request",
+              "definition": "Handled through help desks where incoming issues or requests are entered into a centralized ticket tracking system, triaged, assigned for resolution, and closed.\n\n**See also:** Section 3.1 in the main guides.",
+              "image_url": "review-images/change-management-vs-service-request.webp",
+              "sort_order": 15,
+              "category_id": 151
+            },
+            {
+              "id": 625,
+              "section_id": 27,
+              "name": "Link Aggregation (LAG / Port Bonding)",
+              "definition": "Combines multiple physical switch interfaces into a single logical high-bandwidth channel. Protocols like LACP (Link Aggregation Control Protocol) automatically configure and manage these aggregated links between devices.\n\n**See also:** Section 2.2 in the main guides.",
+              "image_url": "review-images/link-aggregation.webp",
+              "sort_order": 16,
+              "category_id": 152
+            },
+            {
+              "id": 626,
+              "section_id": 27,
+              "name": "Link Layer Discovery Protocol (LLDP) / Cisco Discovery Protocol (CDP)",
+              "definition": "Protocols used to automatically gather switch configuration details, native VLANs, and port information without needing to log directly into the device (LLDP is vendor-neutral, while CDP is proprietary to Cisco).\n\n**See also:** Section 5.5 in the main guides.",
+              "image_url": "review-images/lldp-vs-cdp.jpeg",
+              "sort_order": 17,
+              "category_id": 152
+            },
+            {
+              "id": 627,
+              "section_id": 27,
+              "name": "Visual Fault Locator",
+              "definition": "A specialized laser \"flashlight\" used to visually spot breaks or high-stress bends in fiber optic cables where light leaks out.\n\n**See also:** Section 5.5 in the main guides.",
+              "image_url": "review-images/vfl-fiber-optic-fault-and-break-detection.webp",
+              "sort_order": 18,
+              "category_id": 152
+            },
+            {
+              "id": 628,
+              "section_id": 27,
+              "name": "Wi-Fi Analyzer / Spectrum Analyzer",
+              "definition": "Surveys wireless coverage, channel strengths, signal-to-noise ratios, and third-party interference across wireless frequencies.\n\n**See also:** Section 5.5 in the main guides.",
+              "image_url": "review-images/wi-fi-analyzer-vs-spectrum-analyzer.webp",
+              "sort_order": 19,
+              "category_id": 152
             }
           ]
         }
@@ -6990,6 +7232,194 @@ window.NETWORK_PLUS = {
               "image_url": "https://cabling.crxconec.com/Templates/pic/CRX-Blog-What%20is%20Alien%20Crosstalk.JPG?v=3636549e",
               "sort_order": 148,
               "category_id": 147
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "number": 8,
+      "title": "CIDR & Subnetting Drills",
+      "summary": "Subnetting math study guide plus generated drills for every common Network+ CIDR question pattern.",
+      "exam_percent": null,
+      "sort_order": 7,
+      "sections": [
+        {
+          "id": 28,
+          "chapter_id": 8,
+          "code": "8.1",
+          "title": "CIDR & subnetting",
+          "summary": "Formulas, worked examples, and a drill that rotates through all CIDR question types.",
+          "sort_order": 0,
+          "categories": [
+            {
+              "id": 153,
+              "section_id": 28,
+              "name": "Rules & formulas",
+              "summary": "",
+              "sort_order": 0,
+              "parent_id": null
+            },
+            {
+              "id": 154,
+              "section_id": 28,
+              "name": "Step-by-step",
+              "summary": "",
+              "sort_order": 1,
+              "parent_id": null
+            },
+            {
+              "id": 155,
+              "section_id": 28,
+              "name": "Exam question shapes",
+              "summary": "",
+              "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 156,
+              "section_id": 28,
+              "name": "Worked examples",
+              "summary": "",
+              "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 157,
+              "section_id": 28,
+              "name": "Traps & Dion wording",
+              "summary": "",
+              "sort_order": 4,
+              "parent_id": null
+            }
+          ],
+          "terms": [
+            {
+              "id": 629,
+              "section_id": 28,
+              "name": "CIDR cheat sheet (what to memorize)",
+              "definition": "**Prefix → host bits → block size → usable hosts**\n\n| Prefix | Host bits | Total addresses | Usable hosts* |\n| /24 | 8 | 256 | 254 |\n| /25 | 7 | 128 | 126 |\n| /26 | 6 | 64 | 62 |\n| /27 | 5 | 32 | 30 |\n| /28 | 4 | 16 | 14 |\n| /29 | 3 | 8 | 6 |\n| /30 | 2 | 4 | 2† |\n\n\\*Classic model: subtract network ID + broadcast. †/30 often used for point-to-point links.\n\n**Formulas:** total addresses = 2^(32−prefix). Usable ≈ total − 2.",
+              "image_url": "cidr-images/cidr-cheat-sheet-what-to-memorize.jpeg",
+              "sort_order": 0,
+              "category_id": 153
+            },
+            {
+              "id": 630,
+              "section_id": 28,
+              "name": "Network ID, broadcast, usable range",
+              "definition": "**Network ID** — first address in the subnet (host bits all 0). Not assignable to hosts in the classic model.\n\n**Broadcast** — last address in the subnet (host bits all 1).\n\n**Usable hosts** — everything strictly between network ID and broadcast.\n\n**Network+ Tip:** If a question says “host at x.y.z.w/nn”, they usually want the **network ID** of that host’s subnet.",
+              "image_url": "cidr-images/network-id-broadcast-usable-range.webp",
+              "sort_order": 1,
+              "category_id": 153
+            },
+            {
+              "id": 631,
+              "section_id": 28,
+              "name": "Dion “devices / servers” wording",
+              "definition": "Story problems often say “**N servers**” or “**N devices**” that need addresses.\n\nIn the **classic** exam model you still need:\n- 1 network ID\n- 1 broadcast\n- N host addresses\n\nSo plan for **N + 2** total addresses, then pick the **smallest** prefix whose block fits.\n\n**Example:** 5 servers → need 7 addresses → next power of two is 8 → **/29** (8 total, 6 usable).",
+              "image_url": "cidr-images/dion-devices-servers-wording.jpeg",
+              "sort_order": 2,
+              "category_id": 157
+            },
+            {
+              "id": 632,
+              "section_id": 28,
+              "name": "Find the network ID (mask-and)",
+              "definition": "1. Write the prefix (e.g. /26).\n2. Find **block size** = 2^(32−prefix). For /26 → 64.\n3. Align to multiples of block size in the **interesting octet** (often the last octet for /24–/30).\n4. Faster method: AND host IP with subnet mask; result is network ID.\n\nFor /26, boundaries in the last octet are 0, 64, 128, 192…",
+              "image_url": "cidr-images/find-the-network-id-mask-and.webp",
+              "sort_order": 0,
+              "category_id": 154
+            },
+            {
+              "id": 633,
+              "section_id": 28,
+              "name": "Pick a prefix for N usable hosts",
+              "definition": "1. Convert requirement to **usable** hosts (devices only) or **total** addresses (if story counts servers + overhead).\n2. Find smallest host-bit count **h** where 2^h ≥ needed total addresses.\n3. Prefix = 32 − h.\n\n**Usable shortcut:** need **U** usable → need 2^h − 2 ≥ U → solve for smallest h, then prefix = 32 − h.",
+              "image_url": "cidr-images/pick-a-prefix-for-n-usable-hosts.webp",
+              "sort_order": 1,
+              "category_id": 154
+            },
+            {
+              "id": 634,
+              "section_id": 28,
+              "name": "Equal subnets inside a parent",
+              "definition": "Subnetting **a /P into /Q** (Q > P):\n- Borrow **Q − P** bits.\n- Number of subnets = **2^(Q−P)**.\n- Each child block size = **2^(32−Q)**.\n- Subnet **k** network = parent network + (k−1) × block size.\n\nExam may ask **how many** subnets or the **network ID of subnet #3**.",
+              "image_url": "cidr-images/equal-subnets-inside-a-parent.webp",
+              "sort_order": 2,
+              "category_id": 154
+            },
+            {
+              "id": 635,
+              "section_id": 28,
+              "name": "Question type: host → network ID",
+              "definition": "*“What is the network ID associated with the host located at 172.16.200.130/26?”*\n\nFind block (64), see 130 lives in 128–191 block → **172.16.200.128/26**.",
+              "image_url": "cidr-images/question-type-host-to-network-id.webp",
+              "sort_order": 0,
+              "category_id": 155
+            },
+            {
+              "id": 636,
+              "section_id": 28,
+              "name": "Question type: broadcast / first / last host",
+              "definition": "Once you know **network ID** and **prefix**:\n- **Broadcast** = network + block size − 1\n- **First usable** = network + 1\n- **Last usable** = broadcast − 1\n\nDistractors are often the network ID, broadcast, or the adjacent subnet’s network.",
+              "image_url": "cidr-images/question-type-broadcast-first-last-host.jpeg",
+              "sort_order": 1,
+              "category_id": 155
+            },
+            {
+              "id": 637,
+              "section_id": 28,
+              "name": "Question type: most efficient CIDR for N devices",
+              "definition": "*“Which CIDR fits N devices with minimum waste?”*\n\nCompute required total addresses (usually N+2), pick smallest prefix. Wrong answers are usually one step too large (/27 vs /28) or count only N without reserved addresses.",
+              "image_url": "cidr-images/question-type-most-efficient-cidr-for-n-devices.jpeg",
+              "sort_order": 2,
+              "category_id": 155
+            },
+            {
+              "id": 638,
+              "section_id": 28,
+              "name": "Question type: child subnet in a parent block",
+              "definition": "*“Class C 187.15.3.0/24 — screened subnet for 5 servers?”*\n\n5+2=7 → /29. Pick an aligned network inside the /24 such as **187.15.3.0/29**, **187.15.3.8/29**, etc. Answers must include **correct CIDR**, not just an IP.",
+              "image_url": "cidr-images/question-type-child-subnet-in-a-parent-block.jpeg",
+              "sort_order": 3,
+              "category_id": 155
+            },
+            {
+              "id": 639,
+              "section_id": 28,
+              "name": "Worked example: 172.16.200.130/26",
+              "definition": "**Host:** 172.16.200.130/26\n\n- /26 → block 64; last octet ranges: 0–63, 64–127, **128–191**, 192–255\n- 130 is in 128–191 → **network ID 172.16.200.128**\n- Broadcast: 172.16.200.191\n- Usable: 172.16.200.129 – 172.16.200.190",
+              "image_url": "cidr-images/worked-example-1721620013026.jpeg",
+              "sort_order": 0,
+              "category_id": 156
+            },
+            {
+              "id": 640,
+              "section_id": 28,
+              "name": "Worked example: 5 servers in 187.15.3.0/24",
+              "definition": "**Parent:** 187.15.3.0/24\n**Need:** 5 lab servers (classic model)\n\n- Addresses required: 5 + network + broadcast = **7**\n- Smallest block ≥ 7 is **8** → **/29**\n- First valid screened subnet: **187.15.3.0/29** (hosts .1–.6; .0 network, .7 broadcast)\n- Next slice would be 187.15.3.8/29 if you need another subnet later (VLSM).",
+              "image_url": "cidr-images/worked-example-5-servers-in-187153024.jpeg",
+              "sort_order": 1,
+              "category_id": 156
+            },
+            {
+              "id": 641,
+              "section_id": 28,
+              "name": "Worked example: 13 devices → /28",
+              "definition": "**Need:** 13 devices\n- Total addresses: 13 + 2 = **15**\n- Next power of two: **16** → **/28**\n- 16 total, **14 usable** hosts — fits 13 with minimal waste.\n\nThis pattern appears often in Dion practice tests.",
+              "image_url": "cidr-images/worked-example-13-devices-to-28.jpeg",
+              "sort_order": 2,
+              "category_id": 156
+            },
+            {
+              "id": 642,
+              "section_id": 28,
+              "name": "Common traps on the exam",
+              "definition": "- Confusing **total** addresses with **usable** hosts.\n- Forgetting **+2** for network/broadcast on “servers” questions.\n- Picking a prefix **too small** (wastes space is OK; too small doesn’t fit).\n- Answering with a host IP when they asked for **network ID**.\n- Choosing network ID or broadcast as **default gateway**.\n- /30 broadcast question: last address in a 4-address block (router IDs often .1–.2 in stories).",
+              "image_url": "cidr-images/common-traps-on-the-exam.jpeg",
+              "sort_order": 0,
+              "category_id": 157
             }
           ]
         }

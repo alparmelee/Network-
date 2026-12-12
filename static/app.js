@@ -12,13 +12,18 @@ const state = {
   quizTermsAll: [],
   quizMode: "term",
   quizRun: null,
+  flashSession: null,
+  flashDeckKey: "all",
   termSort: localStorage.getItem("nplus-term-sort") === "appearance" ? "appearance" : "alpha",
   acronymBank: null,
   practiceTest: null,
+  practiceTestBank: "1",
   practiceRun: null,
   simSession: null,
   methodologyLab: null,
   causeQuizRun: null,
+  cidrDrillRun: null,
+  lastCidrDrillConfig: null,
   symptomsGuideBundle: null,
   symptomsGuideMaskCauses: false,
   symptomsGuideRevealedIds: null,
@@ -62,7 +67,13 @@ function resolveImageUrl(value) {
   if (/[\s<>"]/.test(raw) || raw.includes("://")) return "";
   if (/\.(webp|png|jpe?g|gif|jfif)(\?.*)?$/i.test(raw)) {
     const path = raw.replace(/^\.\//, "").replace(/^static\//, "");
-    if (path.startsWith("troubleshoot-images/")) return `${staticAssetPrefix()}${path}`;
+    if (
+      path.startsWith("troubleshoot-images/")
+      || path.startsWith("review-images/")
+      || path.startsWith("cidr-images/")
+    ) {
+      return `${staticAssetPrefix()}${path}`;
+    }
     return raw.replace(/^\.\//, "");
   }
   return "";
@@ -178,6 +189,7 @@ function parseHash() {
   const parts = (location.hash.replace(/^#/, "") || "/").split("/").filter(Boolean);
   if (parts[0] === "s" && parts[1] && /^\d+$/.test(parts[1])) {
     if (parts[2] === "quiz") return { name: "quiz", scope: "section", id: Number(parts[1]) };
+    if (parts[2] === "flashcards") return { name: "flashcards", scope: "section", id: Number(parts[1]) };
     if (parts[2] === "sim" && (parts[3] === "software" || parts[3] === "device")) {
       return { name: "sim", id: Number(parts[1]), mode: parts[3] };
     }
@@ -186,17 +198,33 @@ function parseHash() {
     if (parts[2] === "guide" && parts[3] === "symptoms") {
       return { name: "guide-symptoms", scope: "section", id: Number(parts[1]) };
     }
+    if (parts[2] === "guide" && parts[3] === "cidr") {
+      return { name: "guide-cidr", scope: "section", id: Number(parts[1]) };
+    }
+    if (parts[2] === "lab" && parts[3] === "cidr") return { name: "lab-cidr", id: Number(parts[1]) };
     return { name: "section", id: Number(parts[1]) };
   }
   if (parts[0] === "c" && parts[1] && /^\d+$/.test(parts[1])) {
     if (parts[2] === "quiz") return { name: "quiz", scope: "chapter", id: Number(parts[1]) };
+    if (parts[2] === "flashcards") return { name: "flashcards", scope: "chapter", id: Number(parts[1]) };
     if (parts[2] === "guide" && parts[3] === "symptoms") {
       return { name: "guide-symptoms", scope: "chapter", id: Number(parts[1]) };
     }
+    if (parts[2] === "guide" && parts[3] === "cidr") {
+      return { name: "guide-cidr", scope: "chapter", id: Number(parts[1]) };
+    }
+  }
+  if (parts[0] === "flashcards") {
+    if (parts[1] === "run") return { name: "flashcards-run" };
+    return { name: "flashcards", scope: "course" };
+  }
+  if (parts[0] === "practice-2") {
+    if (parts[1] === "run") return { name: "practice-2-run", bank: "2" };
+    return { name: "practice-2", bank: "2" };
   }
   if (parts[0] === "practice") {
-    if (parts[1] === "run") return { name: "practice-run" };
-    return { name: "practice" };
+    if (parts[1] === "run") return { name: "practice-run", bank: "1" };
+    return { name: "practice", bank: "1" };
   }
   return { name: "home" };
 }
@@ -332,14 +360,21 @@ async function loadFromApi(route) {
     || route.name === "sim"
     || route.name === "lab-order"
     || route.name === "lab-cause"
+    || route.name === "lab-cidr"
     || (route.name === "guide-symptoms" && route.scope === "section")
+    || (route.name === "guide-cidr" && route.scope === "section")
     || (route.name === "quiz" && route.scope === "section")
+    || (route.name === "flashcards" && route.scope === "section")
   ) {
     state.sectionData = await api(`/api/sections/${route.id}`);
-  } else if (route.name === "quiz" && route.scope === "chapter") {
+  } else if ((route.name === "quiz" || route.name === "flashcards") && route.scope === "chapter") {
     state.chapterData = await api(`/api/chapters/${route.id}`);
   } else if (route.name === "guide-symptoms" && route.scope === "chapter") {
     await loadSymptomsGuideChapter(route.id);
+  } else if (route.name === "guide-cidr" && route.scope === "chapter") {
+    const chapter = await api(`/api/chapters/${route.id}`);
+    const section = (chapter.sections || []).find((item) => item.code === CIDR_SECTION_CODE);
+    if (section) state.sectionData = await api(`/api/sections/${section.id}`);
   }
 }
 
@@ -352,14 +387,21 @@ function loadFromPage(route) {
     || route.name === "sim"
     || route.name === "lab-order"
     || route.name === "lab-cause"
+    || route.name === "lab-cidr"
     || (route.name === "guide-symptoms" && route.scope === "section")
+    || (route.name === "guide-cidr" && route.scope === "section")
     || (route.name === "quiz" && route.scope === "section")
+    || (route.name === "flashcards" && route.scope === "section")
   ) {
     state.sectionData = staticSection(book, route.id);
-  } else if (route.name === "quiz" && route.scope === "chapter") {
+  } else if ((route.name === "quiz" || route.name === "flashcards") && route.scope === "chapter") {
     state.chapterData = staticChapter(book, route.id);
   } else if (route.name === "guide-symptoms" && route.scope === "chapter") {
     state.symptomsGuideBundle = symptomsGuideBundleFromBook(book, route.id);
+  } else if (route.name === "guide-cidr" && route.scope === "chapter") {
+    const chapter = book.chapters.find((item) => item.id === route.id);
+    const section = (chapter?.sections || []).find((item) => item.code === CIDR_SECTION_CODE);
+    state.sectionData = section ? staticSection(book, section.id) : null;
   }
 }
 
@@ -382,12 +424,16 @@ async function loadRoute(options = {}) {
       loadFromPage(route);
     }
     if (token !== loadToken) return;
-    if (route.name === "practice" || route.name === "practice-run") {
-      await ensurePracticeTest();
-      if (route.name === "practice-run" && !state.practiceRun) {
+    if (isPracticeRoute(route.name)) {
+      const bank = practiceBankFromRoute(route);
+      await ensurePracticeTest(bank);
+      const running = route.name === "practice-run" || route.name === "practice-2-run";
+      if (running && !state.practiceRun) {
         try {
           const saved = JSON.parse(sessionStorage.getItem("nplus-practice-config") || "null");
-          if (saved?.mode && saved?.sort) initPracticeRun(saved.mode, saved.sort, saved.layout || "single");
+          if (saved?.mode && saved?.sort && (!saved.bank || saved.bank === bank)) {
+            initPracticeRun(saved.mode, saved.sort, saved.layout || "single", bank);
+          }
         } catch {
           // ignore bad saved setup
         }
@@ -411,6 +457,9 @@ async function loadRoute(options = {}) {
         state.quizTermsAll = terms;
       }
     }
+    if (route.name === "flashcards" && route.scope !== "course") {
+      state.flashDeckKey = flashDeckKeyForRoute(route);
+    }
     render({ scroll: options.scroll || "top" });
   } catch (error) {
     if (token !== loadToken) return;
@@ -430,7 +479,9 @@ function shell(content) {
       <a class="logo" href="#/">Network<span>+</span></a>
       <div class="top-actions">
         <a class="top-link" href="#/">Guides</a>
-        <a class="top-link" href="#/practice">Practice test</a>
+        <a class="top-link" href="#/practice">Practice test 1</a>
+        <a class="top-link" href="#/practice-2">Practice test 2</a>
+        <a class="top-link" href="#/flashcards">Flashcards</a>
         ${state.source === "page" ? "" : `<button class="edit-toggle${state.editing ? " on" : ""}" type="button" data-action="toggle-edit">
           ${state.editing ? "Editing on" : "Start editing"}
         </button>`}
@@ -453,10 +504,14 @@ function render(options = {}) {
   else if (route.name === "sim") content = renderSim();
   else if (route.name === "lab-order") content = renderLabOrder();
   else if (route.name === "lab-cause") content = renderLabCause();
+  else if (route.name === "lab-cidr") content = renderLabCidr();
+  else if (route.name === "guide-cidr") content = renderCidrGuide(route);
   else if (route.name === "guide-symptoms") content = renderSymptomsGuide(route);
-  else if (route.name === "practice") content = renderPracticeSetup();
-  else if (route.name === "practice-run") content = renderPracticeRun();
-  else content = renderQuiz(route);
+  else if (route.name === "practice" || route.name === "practice-2") content = renderPracticeSetup();
+  else if (route.name === "practice-run" || route.name === "practice-2-run") content = renderPracticeRun();
+  else if (route.name === "flashcards" || route.name === "flashcards-run") content = renderFlashcards(route);
+  else if (route.name === "quiz") content = renderQuiz(route);
+  else content = `<div class="wrap"><p class="banner">Unknown page. <a href="#/">Home</a></p></div>`;
   app.innerHTML = shell(content);
   window.scrollTo(0, y);
   if (route.name === "sim") {
@@ -551,6 +606,8 @@ function renderChapter(chapter) {
         <div class="head-actions">
           ${chapter.exam_percent != null ? `<span class="percent">${esc(chapter.exam_percent)}%</span>` : ""}
           <a class="${quizClass}" href="#/c/${chapter.id}/quiz">Quiz</a>
+      ${chapter.term_count > 0 ? `<a class="guide-quiz guide-flash" href="#/c/${chapter.id}/flashcards">Flashcards</a>` : ""}
+          ${chapterCidrLinks(chapter)}
           ${symptomsGuide}
           ${state.editing && !state.query.trim() ? `
             <button class="mini" type="button" data-action="move" data-kind="chapters" data-index="${index}" data-dir="-1" ${index === 0 ? "disabled" : ""}>Up</button>
@@ -584,7 +641,9 @@ function renderSectionRow(chapter, section, index) {
         </span>
       </a>
       <a class="guide-quiz${section.term_count < 2 ? " is-wait" : ""}" href="#/s/${section.id}/quiz">Quiz</a>
+      ${section.term_count > 0 ? `<a class="guide-quiz guide-flash" href="#/s/${section.id}/flashcards">Flashcards</a>` : ""}
       ${SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code) ? `<a class="guide-quiz guide-symptoms" href="#/s/${section.id}/guide/symptoms">Symptoms</a>` : ""}
+      ${sectionCidrRowLinks(section)}
       ${state.editing && !state.query.trim() ? `
         <button class="mini" type="button" data-action="move" data-kind="sections" data-parent="${chapter.id}" data-index="${index}" data-dir="-1" ${index === 0 ? "disabled" : ""}>Up</button>
         <button class="mini" type="button" data-action="move" data-kind="sections" data-parent="${chapter.id}" data-index="${index}" data-dir="1" ${index === chapter.sections.length - 1 ? "disabled" : ""}>Down</button>
@@ -621,12 +680,14 @@ function renderSection() {
         <p>${esc(section.summary || "Terms and definitions for this section.")}</p>
         <div class="hero-cta">
           <a href="#/s/${section.id}/quiz">Practice quiz</a>
+          <a href="#/s/${section.id}/flashcards">Flashcards</a>
           ${sectionHasSimulator(section) ? `
             <a href="#/s/${section.id}/sim/software">Software tools simulator</a>
             <a href="#/s/${section.id}/sim/device">Device commands simulator</a>
           ` : ""}
           ${sectionTroubleshootLabLinks(section)}
           ${sectionSymptomsGuideLink(section)}
+          ${sectionCidrHeroLinks(section)}
           <a class="ghost" href="#terms">Browse terms</a>
           ${state.editing ? `<button type="button" data-action="edit-section" data-id="${section.id}">Edit page</button><button type="button" data-action="new-category">Add category</button><button type="button" data-action="new-term">Add term</button>` : ""}
         </div>
@@ -1071,19 +1132,49 @@ function renderTermEditor(term, index, total, groupKey = "") {
 
 const PRACTICE_DIFFICULTY_ORDER = { easy: 0, medium: 1, hard: 2 };
 
-function practiceTestUrl() {
-  const base = location.href.split("#")[0];
-  const inStatic = /\/static\/[^/]*$/i.test(base.replace(/\\/g, "/"));
-  return new URL(inStatic ? "practice-test.json" : "static/practice-test.json", base).href;
+function isPracticeRoute(name) {
+  return name === "practice"
+    || name === "practice-run"
+    || name === "practice-2"
+    || name === "practice-2-run";
 }
 
-async function ensurePracticeTest() {
+function practiceBankFromRoute(route) {
+  return route?.bank === "2" ? "2" : "1";
+}
+
+function practiceSetupPath(bank) {
+  return bank === "2" ? "#/practice-2" : "#/practice";
+}
+
+function practiceRunPath(bank) {
+  return bank === "2" ? "#/practice-2/run" : "#/practice/run";
+}
+
+function practiceTestUrl(bank = "1") {
+  const base = location.href.split("#")[0];
+  const inStatic = /\/static\/[^/]*$/i.test(base.replace(/\\/g, "/"));
+  const file = bank === "2" ? "practice-test-2.json" : "practice-test.json";
+  const prefix = inStatic ? file : `static/${file}`;
+  return new URL(prefix, base).href;
+}
+
+async function ensurePracticeTest(bank = "1") {
+  const key = bank === "2" ? "2" : "1";
+  if (state.practiceTestBank !== key) {
+    state.practiceTest = null;
+    state.practiceTestBank = key;
+  }
   if (state.practiceTest) return state.practiceTest;
-  if (window.PRACTICE_TEST) {
+  if (key === "2" && window.PRACTICE_TEST_2) {
+    state.practiceTest = window.PRACTICE_TEST_2;
+    return state.practiceTest;
+  }
+  if (key === "1" && window.PRACTICE_TEST) {
     state.practiceTest = window.PRACTICE_TEST;
     return state.practiceTest;
   }
-  const response = await fetch(practiceTestUrl());
+  const response = await fetch(practiceTestUrl(key));
   if (!response.ok) throw new Error("Practice test file could not be loaded");
   state.practiceTest = await response.json();
   return state.practiceTest;
@@ -1219,6 +1310,8 @@ const SIM_SECTION_CODE = "5.5";
 const METHODOLOGY_SECTION_CODE = "5.1";
 const CAUSE_LAB_SECTION_CODES = ["4.1", "4.2", "4.3", "5.2", "5.3", "5.4"];
 const SYMPTOMS_GUIDE_SECTION_CODES = ["5.2", "5.3", "5.4"];
+const CIDR_CHAPTER_ID = 8;
+const CIDR_SECTION_CODE = "8.1";
 const SIM_CATEGORY_NAMES = {
   software: "Software Tools",
   device: "Basic Networking Device Commands",
@@ -1243,6 +1336,232 @@ function sectionTroubleshootLabLinks(section) {
 function sectionSymptomsGuideLink(section) {
   if (!section || !SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code)) return "";
   return `<a href="#/s/${section.id}/guide/symptoms">Symptoms study guide</a>`;
+}
+
+function isCidrSection(section) {
+  return section && section.code === CIDR_SECTION_CODE;
+}
+
+function cidrDrillEngine() {
+  return window.CIDR_DRILL || null;
+}
+
+function chapterCidrLinks(chapter) {
+  if (!chapter || chapter.id !== CIDR_CHAPTER_ID) return "";
+  const section = (chapter.sections || []).find((item) => item.code === CIDR_SECTION_CODE);
+  if (!section) return "";
+  return `
+    <a class="guide-quiz guide-cidr" href="#/s/${section.id}/guide/cidr">CIDR guide</a>
+    <a class="guide-quiz guide-cidr" href="#/s/${section.id}/lab/cidr">CIDR drill</a>
+  `;
+}
+
+function sectionCidrRowLinks(section) {
+  if (!isCidrSection(section)) return "";
+  return `
+    <a class="guide-quiz guide-cidr" href="#/s/${section.id}/guide/cidr">CIDR guide</a>
+    <a class="guide-quiz guide-cidr" href="#/s/${section.id}/lab/cidr">Drill</a>
+  `;
+}
+
+function sectionCidrHeroLinks(section) {
+  if (!isCidrSection(section)) return "";
+  return `
+    <a href="#/s/${section.id}/guide/cidr">CIDR study guide</a>
+    <a href="#/s/${section.id}/lab/cidr">Subnetting drill</a>
+  `;
+}
+
+function renderCidrGuide(route) {
+  const data = state.sectionData;
+  if (!data) return `<div class="wrap"><p class="lede">Loading study guide...</p></div>`;
+  const { section, chapter, terms } = data;
+  if (!isCidrSection(section)) {
+    return `<div class="wrap"><p class="banner">This guide is for section ${CIDR_SECTION_CODE}. <a href="#/s/${section.id}">Back</a></p></div>`;
+  }
+  document.title = "CIDR study guide — Network+";
+  const engine = cidrDrillEngine();
+  const types = engine ? engine.TYPES : [];
+  const typeList = types.map((t) => `<li><strong>${esc(t.label)}</strong></li>`).join("");
+  const groups = sectionGroups(data);
+  const back = route.scope === "chapter"
+    ? `#/c/${chapter.id}`
+    : `#/s/${section.id}`;
+  return `
+    <header class="hero symptom-hero cidr-hero">
+      <div class="wrap hero-inner">
+        <a class="back" href="${back}">← ${route.scope === "chapter" ? `Chapter ${esc(chapter.number)}` : esc(section.code)}</a>
+        <p class="brand">Subnetting unit</p>
+        <h1>CIDR &amp; subnetting study guide</h1>
+        <p>${esc(section.summary)}</p>
+        <div class="hero-cta">
+          <a class="btn" href="#/s/${section.id}/lab/cidr">Start CIDR drill</a>
+          <a class="ghost" href="#terms">Browse topics</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap cidr-guide">
+      <section class="card cidr-drill-types">
+        <h2>What the drill covers</h2>
+        <p class="form-help">The drill rotates through ${types.length} question patterns (network ID, broadcast, prefix sizing, Dion-style server counts, subnet numbering, and more). Default session: several generated questions per pattern.</p>
+        ${typeList ? `<ul class="cidr-type-list">${typeList}</ul>` : ""}
+      </section>
+      <div id="terms">
+        ${renderSectionBody(data, groups)}
+      </div>
+    </main>
+    <div class="wrap pager">
+      <a href="#/s/${section.id}/lab/cidr">Run subnetting drill →</a>
+    </div>
+  `;
+}
+
+function renderLabCidr() {
+  const data = state.sectionData;
+  if (!data) return `<div class="wrap"><p class="lede">Loading drill...</p></div>`;
+  const { section, chapter } = data;
+  if (!isCidrSection(section)) {
+    return `<div class="wrap"><p class="banner">This drill is for section ${CIDR_SECTION_CODE}. <a href="#/s/${section.id}">Back</a></p></div>`;
+  }
+  if (!cidrDrillEngine()) {
+    return `<div class="wrap"><p class="banner">CIDR drill script failed to load. <a href="#/s/${section.id}/guide/cidr">Study guide</a></p></div>`;
+  }
+  document.title = "CIDR drill — Network+";
+  const body = state.cidrDrillRun && state.cidrDrillRun.sectionId === section.id
+    ? renderCidrDrillRun()
+    : renderCidrDrillSetup(section);
+  return `
+    <div class="wrap lab-page quiz-wrap practice-wrap">
+      <a class="back" href="#/s/${section.id}/guide/cidr">← CIDR study guide</a>
+      <h1>Subnetting drill</h1>
+      <p class="subtitle">Generated IPv4 math — every common Network+ CIDR pattern.</p>
+      ${body}
+      <p class="form-help">Chapter ${esc(chapter.number)} · ${esc(chapter.title)}</p>
+    </div>
+  `;
+}
+
+function renderCidrDrillSetup(section) {
+  const engine = cidrDrillEngine();
+  const types = engine.TYPES;
+  const checks = types.map((t) => `
+    <label class="cidr-type-check"><input type="checkbox" name="cidr-type" value="${esc(t.id)}" checked> ${esc(t.label)}</label>
+  `).join("");
+  return `
+    <div class="card">
+      <h2>${esc(section.code)} — drill setup</h2>
+      <fieldset class="quiz-scope">
+        <legend>Mode</legend>
+        <label><input type="radio" name="cidr-mode" value="practice" checked> Practice — instant explanation after each answer</label>
+        <label><input type="radio" name="cidr-mode" value="quiz"> Quiz — score at the end</label>
+      </fieldset>
+      <fieldset class="quiz-scope">
+        <legend>Questions per pattern</legend>
+        <label><input type="radio" name="cidr-per-type" value="2"> 2 each (${types.length * 2} total)</label>
+        <label><input type="radio" name="cidr-per-type" value="3" checked> 3 each (${types.length * 3} total)</label>
+        <label><input type="radio" name="cidr-per-type" value="5"> 5 each (${types.length * 5} total)</label>
+      </fieldset>
+      <fieldset class="quiz-scope cidr-type-fieldset">
+        <legend>Question patterns <button type="button" class="linkish" data-action="cidr-types-all">All</button> · <button type="button" class="linkish" data-action="cidr-types-none">None</button></legend>
+        <div class="cidr-type-grid">${checks}</div>
+      </fieldset>
+      <button class="btn" type="button" data-action="lab-start-cidr">Start drill</button>
+    </div>
+  `;
+}
+
+function initCidrDrillRun(sectionId, mode, types, perType) {
+  const engine = cidrDrillEngine();
+  if (!engine) return false;
+  const session = engine.buildSession({ types, perType: Number(perType) || 3 });
+  if (!session.questions.length) return false;
+  state.cidrDrillRun = {
+    sectionId,
+    mode,
+    questions: session.questions,
+    index: 0,
+    revealed: false,
+    selected: null,
+    correct: 0,
+    answers: [],
+    finished: false,
+  };
+  return true;
+}
+
+function renderCidrDrillRun() {
+  const run = state.cidrDrillRun;
+  if (run.finished) return renderCidrDrillScore();
+  const question = run.questions[run.index];
+  const total = run.questions.length;
+  const revealed = run.mode === "practice" && run.revealed;
+  const typeLabel = cidrDrillEngine()?.TYPES.find((t) => t.id === question.type)?.label || question.type;
+  const quizHint = run.mode === "quiz" ? `<p class="form-help">Quiz mode — no explanations until you finish.</p>` : "";
+  const choices = question.choices.map((choice) => {
+    let mark = "";
+    if (revealed && choice.id === question.answer) mark = " correct";
+    else if (revealed && choice.id === run.selected) mark = " wrong";
+    return `
+      <button class="choice${mark}" type="button" data-action="lab-cidr-answer" data-choice="${choice.id}" ${revealed ? "disabled" : ""}>
+        <span class="key">${esc(choice.id)}</span>
+        <span>${esc(choice.text)}</span>
+      </button>
+    `;
+  }).join("");
+  const feedback = revealed ? `
+    <div class="feedback">
+      <p>${run.selected === question.answer ? "Correct." : `Not quite. The correct answer is ${question.answer}.`}</p>
+      <div class="practice-why">${richText(question.explanation)}</div>
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="lab-cidr-next">${run.index + 1 === total ? "See results" : "Next question"}</button>
+      </div>
+    </div>
+  ` : "";
+  const progress = Math.round((run.index / total) * 100);
+  return `
+    <div class="card">
+      <span class="practice-tag">${esc(typeLabel)}</span>
+      <div class="practice-meta">
+        <span>${run.mode === "practice" ? "Practice" : "Quiz"}</span>
+        <span>Question ${run.index + 1} of ${total}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <p class="stem">${richText(question.stem)}</p>
+      <div class="choices">${choices}</div>
+      ${feedback}
+      ${quizHint}
+    </div>
+  `;
+}
+
+function renderCidrDrillScore() {
+  const run = state.cidrDrillRun;
+  const total = run.questions.length;
+  const missed = run.answers.filter((entry) => !entry.correct);
+  const review = missed.map((entry) => {
+    const q = entry.question;
+    const picked = q.choices.find((c) => c.id === entry.selected);
+    const answer = q.choices.find((c) => c.id === q.answer);
+    return `
+      <li class="practice-review">
+        <p class="stem">${richText(q.stem)}</p>
+        <p class="practice-pick">Your answer: ${esc(picked ? `${picked.id}. ${picked.text}` : "No answer")}</p>
+        <p class="practice-pick correct-pick">Correct: ${esc(answer.id)}. ${esc(answer.text)}</p>
+        <div class="practice-why">${richText(q.explanation)}</div>
+      </li>
+    `;
+  }).join("");
+  return `
+    <div class="card">
+      <p class="score">${run.correct} of ${total}</p>
+      <p class="subtitle">${run.correct === total ? "Subnetting on point." : "Review the misses below."}</p>
+      ${missed.length ? `<ul class="missed practice-missed">${review}</ul>` : ""}
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="lab-start-cidr">Run again</button>
+        <a class="btn ghost" href="#/s/${run.sectionId}/guide/cidr">Study guide</a>
+      </div>
+    </div>
+  `;
 }
 
 function symptomsSectionBlocks(book, chapter) {
@@ -1916,14 +2235,15 @@ function renderPracticeLabels(question) {
 }
 
 function renderPracticeSetup() {
-  document.title = "Practice test — Network+";
-  const bank = state.practiceTest;
-  if (!bank) return `<div class="wrap"><p class="lede">Loading the practice test...</p></div>`;
+  const bank = practiceBankFromRoute(parseHash());
+  document.title = bank === "2" ? "Practice test 2 — Network+" : "Practice test — Network+";
+  const testBank = state.practiceTest;
+  if (!testBank) return `<div class="wrap"><p class="lede">Loading the practice test...</p></div>`;
   const mode = document.querySelector("input[name='practice-mode']:checked")?.value || "practice";
   const sort = document.querySelector("input[name='practice-sort']:checked")?.value || "chapter";
   const layout = document.querySelector("input[name='practice-layout']:checked")?.value || "single";
   const counts = { easy: 0, medium: 0, hard: 0 };
-  for (const question of bank.questions) counts[question.difficulty] += 1;
+  for (const question of testBank.questions) counts[question.difficulty] += 1;
   const layoutFieldset = mode === "practice" ? `
         <fieldset class="quiz-scope">
           <legend>Practice layout</legend>
@@ -1935,8 +2255,9 @@ function renderPracticeSetup() {
     <div class="wrap practice-wrap">
       <header class="page-head">
         <p class="eyebrow">CompTIA N10-009</p>
-        <h1>${esc(bank.title)}</h1>
-        <p class="lede">${bank.count} multiple-choice questions from <strong>${esc(bank.source)}</strong>. Labels show domain, objective, difficulty, and original question number.</p>
+        <h1>${esc(testBank.title)}</h1>
+        <p class="lede">${testBank.count} multiple-choice questions from <strong>${esc(testBank.source)}</strong>. Labels show domain, objective, difficulty, and original question number.</p>
+        ${bank === "2" ? `<p class="form-help"><a href="#/practice">Practice test 1</a> · Second full-length set from your Test 2 results.</p>` : `<p class="form-help"><a href="#/practice-2">Practice test 2</a></p>`}
       </header>
       <div class="card">
         <h2>Start a session</h2>
@@ -1958,10 +2279,11 @@ function renderPracticeSetup() {
 }
 
 function renderPracticeRun() {
-  document.title = "Practice test — Network+";
   const run = state.practiceRun;
+  const setupPath = practiceSetupPath(run?.bank || practiceBankFromRoute(parseHash()));
+  document.title = run?.bank === "2" ? "Practice test 2 — Network+" : "Practice test — Network+";
   if (!run) {
-    return `<div class="wrap practice-wrap"><p class="banner">No active session. <a href="#/practice">Set up a practice test</a>.</p></div>`;
+    return `<div class="wrap practice-wrap"><p class="banner">No active session. <a href="${setupPath}">Set up a practice test</a>.</p></div>`;
   }
   if (run.finished) return renderPracticeScore();
   if (run.mode === "practice" && run.layout === "all") return renderPracticeAll(run);
@@ -1991,8 +2313,9 @@ function renderPracticeRun() {
   const progress = Math.round((run.index / total) * 100);
   return `
     <div class="wrap practice-wrap">
-      <a class="back" href="#/practice">Back to setup</a>
+      <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="practice-meta">
+        <span>${run.bank === "2" ? "Practice test 2" : "Practice test 1"}</span>
         <span>${run.mode === "practice" ? "Practice mode" : "Quiz mode"}</span>
         <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
         <span>Question ${run.index + 1} of ${total}</span>
@@ -2039,9 +2362,9 @@ function renderPracticeAll(run) {
   }).join("");
   return `
     <div class="wrap practice-wrap practice-all-wrap">
-      <a class="back" href="#/practice">Back to setup</a>
+      <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="practice-meta">
-        <span>Practice mode · all questions</span>
+        <span>${run.bank === "2" ? "Practice test 2" : "Practice test 1"} · all questions</span>
         <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
         <span>${total} questions</span>
       </div>
@@ -2073,28 +2396,29 @@ function renderPracticeScore() {
   }).join("");
   return `
     <div class="wrap practice-wrap">
-      <a class="back" href="#/practice">Back to setup</a>
+      <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="card">
         <p class="score">${run.correct} of ${total}</p>
         <p class="subtitle">${run.correct === total ? "Perfect run." : "Review the misses below."}</p>
         ${missed.length ? `<ul class="missed practice-missed">${review}</ul>` : ""}
         <div class="btn-row">
-          <button class="btn" type="button" data-action="start-practice" data-mode="${esc(run.mode)}" data-sort="${esc(run.sort)}">Run again</button>
+          <button class="btn" type="button" data-action="start-practice" data-mode="${esc(run.mode)}" data-sort="${esc(run.sort)}" data-bank="${esc(run.bank || "1")}">Run again</button>
         </div>
       </div>
     </div>
   `;
 }
 
-function initPracticeRun(mode, sort, layout = "single") {
-  const bank = state.practiceTest;
-  if (!bank?.questions?.length) return false;
+function initPracticeRun(mode, sort, layout = "single", bank = "1") {
+  const testBank = state.practiceTest;
+  if (!testBank?.questions?.length) return false;
   const safeLayout = mode === "practice" && layout === "all" ? "all" : "single";
   state.practiceRun = {
+    bank: bank === "2" ? "2" : "1",
     mode,
     sort,
     layout: safeLayout,
-    questions: sortPracticeQuestions(bank.questions, sort),
+    questions: sortPracticeQuestions(testBank.questions, sort),
     index: 0,
     revealed: false,
     selected: null,
@@ -2106,14 +2430,362 @@ function initPracticeRun(mode, sort, layout = "single") {
   return true;
 }
 
-function beginPractice(mode, sort, layout = "single") {
-  if (!initPracticeRun(mode, sort, layout)) {
+function beginPractice(mode, sort, layout = "single", bank) {
+  const testBank = bank || practiceBankFromRoute(parseHash());
+  if (!initPracticeRun(mode, sort, layout, testBank)) {
     toast("Practice test is not loaded yet.");
     return;
   }
-  sessionStorage.setItem("nplus-practice-config", JSON.stringify({ mode, sort, layout: state.practiceRun.layout }));
-  if (parseHash().name !== "practice-run") location.hash = "#/practice/run";
+  sessionStorage.setItem("nplus-practice-config", JSON.stringify({
+    mode,
+    sort,
+    layout: state.practiceRun.layout,
+    bank: state.practiceRun.bank,
+  }));
+  const runRoute = testBank === "2" ? "practice-2-run" : "practice-run";
+  if (parseHash().name !== runRoute) location.hash = practiceRunPath(testBank);
   else render({ scroll: "top" });
+}
+
+function enrichRecallTerm(term, chapter, section) {
+  return {
+    ...term,
+    section_id: term.section_id || section?.id,
+    section_code: term.section_code || section?.code,
+    section_title: term.section_title || section?.title,
+    chapter_number: term.chapter_number ?? chapter?.number,
+    chapter_title: term.chapter_title || chapter?.title,
+  };
+}
+
+function flashDeckKeyForRoute(route) {
+  if (route.scope === "section" && state.sectionData) {
+    return `sec:${state.sectionData.section.code}`;
+  }
+  if (route.scope === "chapter" && state.chapterData) {
+    return `ch:${state.chapterData.number}`;
+  }
+  return "all";
+}
+
+function flashcardsPageSource(route) {
+  if (route.scope === "section" && state.sectionData) {
+    const { section, chapter } = state.sectionData;
+    return {
+      back: `#/s/${section.id}`,
+      backLabel: `Back to ${section.code}`,
+      title: `${section.code} flashcards`,
+      subtitle: `${section.title} · Chapter ${chapter.number}`,
+    };
+  }
+  if (route.scope === "chapter" && state.chapterData) {
+    const chapter = state.chapterData;
+    return {
+      back: "#/",
+      backLabel: "Back to guides",
+      title: `Chapter ${chapter.number} flashcards`,
+      subtitle: chapter.title,
+    };
+  }
+  return {
+    back: "#/",
+    backLabel: "Back to guides",
+    title: "N10-009 flashcards",
+    subtitle: "Quizlet-style decks by exam objective",
+  };
+}
+
+function examObjectivesMeta() {
+  return window.N10_009_OBJECTIVES || null;
+}
+
+function flashDeckSelection(route = parseHash()) {
+  if (route.name === "flashcards" && route.scope === "section") {
+    return state.flashDeckKey || flashDeckKeyForRoute(route);
+  }
+  if (route.name === "flashcards" && route.scope === "chapter") {
+    return state.flashDeckKey || flashDeckKeyForRoute(route);
+  }
+  const domain = document.querySelector("input[name='flash-domain']:checked")?.value ?? "all";
+  const section = document.querySelector("select[name='flash-section']")?.value ?? "all";
+  if (domain === "all") return "all";
+  if (section && section !== "all") return `sec:${section}`;
+  return `ch:${domain}`;
+}
+
+function flashDeckLabel(deckKey) {
+  const meta = examObjectivesMeta();
+  if (!deckKey || deckKey === "all") return "All exam objectives (domains 1.0–5.0)";
+  if (deckKey.startsWith("ch:")) {
+    const num = Number(deckKey.slice(3));
+    const domain = meta?.domains?.find((item) => item.number === num);
+    if (domain) return `Domain ${domain.code} · ${domain.title}`;
+    const chapter = catalog()?.chapters?.find((item) => Number(item.number) === num);
+    return chapter ? `Chapter ${num} · ${chapter.title}` : `Chapter ${num}`;
+  }
+  if (deckKey.startsWith("sec:")) {
+    const code = deckKey.slice(4);
+    for (const domain of meta?.domains || []) {
+      const section = domain.sections.find((item) => item.code === code);
+      if (section) return `Objective ${code} · ${section.title}`;
+    }
+    return `Objective ${code}`;
+  }
+  return "Flashcard deck";
+}
+
+function collectFlashcardTerms(deckKey) {
+  const book = catalog();
+  if (!book) return [];
+  const terms = [];
+  const wantChapter = deckKey.startsWith("ch:") ? Number(deckKey.slice(3)) : null;
+  const wantSection = deckKey.startsWith("sec:") ? deckKey.slice(4) : null;
+  for (const chapter of book.chapters || []) {
+    const num = Number(chapter.number);
+    if (wantSection) {
+      // section codes are unique (e.g. 6.1, 8.1)
+    } else if (wantChapter) {
+      if (num !== wantChapter) continue;
+    } else if (deckKey === "all") {
+      if (num < 1 || num > 5) continue;
+    }
+    for (const section of chapter.sections || []) {
+      if (wantSection && section.code !== wantSection) continue;
+      for (const term of termsWithCategories(section)) {
+        if (!term.name) continue;
+        terms.push(enrichRecallTerm(term, chapter, section));
+      }
+    }
+  }
+  return terms;
+}
+
+function countFlashcardTerms(deckKey) {
+  return collectFlashcardTerms(deckKey).length;
+}
+
+function flashDeckSetupHash(deckKey) {
+  const book = catalog();
+  if (!book || !deckKey || deckKey === "all") return "#/flashcards";
+  if (deckKey.startsWith("sec:")) {
+    const code = deckKey.slice(4);
+    for (const chapter of book.chapters || []) {
+      const section = (chapter.sections || []).find((item) => item.code === code);
+      if (section) return `#/s/${section.id}/flashcards`;
+    }
+  }
+  if (deckKey.startsWith("ch:")) {
+    const num = Number(deckKey.slice(3));
+    const chapter = (book.chapters || []).find((item) => Number(item.number) === num);
+    if (chapter) return `#/c/${chapter.id}/flashcards`;
+  }
+  return "#/flashcards";
+}
+
+function renderFlashcards(route) {
+  if (route.name === "flashcards-run") {
+    if (!state.flashSession) {
+      return `
+        <div class="wrap flash-wrap">
+          <p class="banner">No flashcard session. <a href="#/flashcards">Pick a deck</a>.</p>
+        </div>
+      `;
+    }
+    document.title = "Flashcards — Network+";
+    return `<div class="wrap flash-wrap">${state.flashSession.finished ? renderFlashcardsScore() : renderFlashcardsRun()}</div>`;
+  }
+  const page = flashcardsPageSource(route);
+  if ((route.scope === "section" || route.scope === "chapter") && !state.sectionData && !state.chapterData) {
+    return `<div class="wrap flash-wrap"><p class="lede">Loading flashcards...</p></div>`;
+  }
+  document.title = `${page.title} — Network+`;
+  return `
+    <div class="wrap flash-wrap">
+      <a class="back" href="${page.back}">← ${esc(page.backLabel)}</a>
+      <h1>${esc(page.title)}</h1>
+      <p class="subtitle">${esc(page.subtitle)}</p>
+      ${renderFlashcardsSetup(route)}
+    </div>
+  `;
+}
+
+function renderFlashcardsSetup(route = parseHash()) {
+  const scoped = route.scope === "section" || route.scope === "chapter";
+  const meta = examObjectivesMeta();
+  const domains = meta?.domains || [];
+  const deckKey = flashDeckSelection(route);
+  const selectedDomain = scoped
+    ? (deckKey.startsWith("sec:") ? deckKey.slice(4).split(".")[0] : deckKey.startsWith("ch:") ? deckKey.slice(3) : "all")
+    : (document.querySelector("input[name='flash-domain']:checked")?.value
+      ?? (state.flashDeckKey === "all"
+        ? "all"
+        : state.flashDeckKey.startsWith("sec:")
+          ? state.flashDeckKey.slice(4).split(".")[0]
+          : state.flashDeckKey.startsWith("ch:")
+            ? state.flashDeckKey.slice(3)
+            : "all"));
+  const count = countFlashcardTerms(deckKey || "all");
+  const domainOptions = domains.map((domain) => `
+    <label>
+      <input type="radio" name="flash-domain" value="${domain.number}" ${String(selectedDomain) === String(domain.number) ? "checked" : ""}>
+      Domain ${esc(domain.code)} · ${esc(domain.title)} (${esc(domain.percent)}%)
+    </label>
+  `).join("");
+  const domainForSections = selectedDomain === "all" ? null : Number(selectedDomain);
+  const sectionDomain = domains.find((item) => item.number === domainForSections);
+  const selectedSection = document.querySelector("select[name='flash-section']")?.value
+    ?? (state.flashDeckKey.startsWith("sec:") ? state.flashDeckKey.slice(4) : "all");
+  let sectionSelect = "";
+  if (!scoped && sectionDomain) {
+    const opts = [`<option value="all">All objectives in domain ${sectionDomain.code}</option>`]
+      .concat(sectionDomain.sections.map((section) => {
+        const n = countFlashcardTerms(`sec:${section.code}`);
+        return `<option value="${esc(section.code)}" ${selectedSection === section.code ? "selected" : ""}>${esc(section.code)} ${esc(section.title)} (${n})</option>`;
+      }));
+    sectionSelect = `
+      <label class="flash-section-pick">Objective
+        <select name="flash-section">${opts.join("")}</select>
+      </label>
+    `;
+  }
+  const shuffle = document.querySelector("input[name='flash-shuffle']")?.checked ?? true;
+  const deckPicker = scoped ? "" : `
+      <fieldset class="quiz-scope flash-deck-fieldset">
+        <legend>Exam domain</legend>
+        <label><input type="radio" name="flash-domain" value="all" ${selectedDomain === "all" ? "checked" : ""}> All domains — full N10-009 term bank</label>
+        ${domainOptions}
+      </fieldset>
+      ${sectionSelect}
+  `;
+  return `
+    <div class="card">
+      <h2>${scoped ? "Study this deck" : "Choose a deck"}</h2>
+      ${deckPicker}
+      <label class="flash-shuffle"><input type="checkbox" name="flash-shuffle" ${shuffle ? "checked" : ""}> Shuffle cards</label>
+      <p class="form-help"><strong>${count}</strong> cards in <em>${esc(flashDeckLabel(deckKey || "all"))}</em>. Front = term name · Back = definition only (no images, so nothing gives the answer away).</p>
+      ${count < 1 ? `<p class="banner">No terms in this deck.</p>` : `
+        <button class="btn" type="button" data-action="start-flashcards">Study deck</button>
+      `}
+    </div>
+    <p class="form-help">Objectives follow CompTIA Network+ N10-009 (${esc(meta?.version || "N10-009")}). Each section in chapters 1–5 maps to an objective such as 3.2 or 5.4.</p>
+  `;
+}
+
+function renderFlashcardsRun() {
+  const session = state.flashSession;
+  const card = session.cards[session.index];
+  const total = session.cards.length;
+  const rated = session.known.length + session.learning.length;
+  const flipped = session.flipped;
+  const openTerm = card.section_id
+    ? `<a class="mini" href="#/s/${card.section_id}#term-${card.id}">Full term page</a>`
+    : "";
+  return `
+    <a class="back" href="${flashDeckSetupHash(session.deckKey)}">← Deck setup</a>
+    <div class="flash-meta">
+      <span>${esc(flashDeckLabel(session.deckKey))}</span>
+      <span>Card ${session.index + 1} of ${total}</span>
+      <span>${session.known.length} know · ${session.learning.length} still learning</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((rated / total) * 100)}%"></div></div>
+    <div class="flash-stage">
+      <button type="button" class="flash-card${flipped ? " is-flipped" : ""}" data-action="flash-flip" aria-pressed="${flipped}">
+        <span class="flash-card-inner">
+          <span class="flash-face flash-front">
+            <span class="flash-objective">Objective ${esc(card.section_code || "")}</span>
+            <span class="flash-term">${esc(card.name)}</span>
+            <span class="flash-hint">Tap or press Space to flip</span>
+          </span>
+          <span class="flash-face flash-back">
+            <span class="flash-objective">Definition</span>
+            <div class="definition flash-def">${paragraphs(card.definition)}</div>
+          </span>
+        </span>
+      </button>
+    </div>
+    <div class="flash-actions${flipped ? "" : " is-disabled"}" aria-hidden="${flipped ? "false" : "true"}">
+      <p class="form-help">${openTerm} Flip the card first, then rate yourself.</p>
+      <div class="btn-row">
+        <button class="btn flash-know" type="button" data-action="flash-rate" data-rate="know" ${flipped ? "" : "disabled"}>Know it</button>
+        <button class="btn ghost flash-learning" type="button" data-action="flash-rate" data-rate="learning" ${flipped ? "" : "disabled"}>Still learning</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderFlashcardsScore() {
+  const session = state.flashSession;
+  const total = session.cards.length;
+  const learning = session.learning;
+  const list = learning.map((term) => `
+    <li class="recall-miss">
+      <p class="recall-miss-head">
+        <strong>${esc(term.name)}</strong>
+        <span class="form-help"> · ${esc(term.section_code || "")}</span>
+        ${term.section_id ? `<a class="mini" href="#/s/${term.section_id}#term-${term.id}">Open</a>` : ""}
+      </p>
+      <div class="definition">${paragraphs(term.definition)}</div>
+    </li>
+  `).join("");
+  return `
+    <a class="back" href="${flashDeckSetupHash(session.deckKey)}">← Deck setup</a>
+    <div class="card">
+      <p class="score">${session.known.length} of ${total}</p>
+      <p class="subtitle">Marked <strong>${esc(String(session.known.length))}</strong> as known and <strong>${esc(String(learning.length))}</strong> to keep studying.</p>
+      ${learning.length ? `
+        <h2>Still learning</h2>
+        <ul class="missed recall-missed">${list}</ul>
+      ` : `<p class="form-help">You marked every card in this deck as known. Nice.</p>`}
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="start-flashcards">Study deck again</button>
+        ${learning.length ? `<button class="btn ghost" type="button" data-action="flash-retry-learning">Only “still learning” (${learning.length})</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function beginFlashSession(deckKey, options = {}) {
+  const doShuffle = options.shuffle !== false;
+  const cardsInput = options.cards;
+  let cards = cardsInput ? [...cardsInput] : collectFlashcardTerms(deckKey);
+  if (!cards.length) {
+    toast("No cards in this deck.");
+    return;
+  }
+  if (doShuffle) cards = shuffle(cards);
+  state.flashDeckKey = deckKey;
+  state.flashSession = {
+    deckKey,
+    cards,
+    index: 0,
+    flipped: false,
+    known: [],
+    learning: [],
+    finished: false,
+    shuffle: doShuffle,
+  };
+  if (parseHash().name !== "flashcards-run") location.hash = "#/flashcards/run";
+  else render({ scroll: "top" });
+}
+
+function toggleFlashFlip() {
+  const session = state.flashSession;
+  if (!session || session.finished) return;
+  session.flipped = !session.flipped;
+  render({ scroll: "keep" });
+}
+
+function rateFlashcard(rate) {
+  const session = state.flashSession;
+  if (!session || session.finished || !session.flipped) return;
+  const card = session.cards[session.index];
+  if (!card) return;
+  if (rate === "know") session.known.push(card);
+  else session.learning.push(card);
+  session.index += 1;
+  session.flipped = false;
+  if (session.index >= session.cards.length) session.finished = true;
+  render({ scroll: session.finished ? "top" : "keep" });
 }
 
 function quizSource(route) {
@@ -2631,6 +3303,76 @@ async function onClick(event) {
     render({ scroll: "keep" });
     return;
   }
+  if (action === "cidr-types-all") {
+    document.querySelectorAll("input[name='cidr-type']").forEach((el) => { el.checked = true; });
+    return;
+  }
+  if (action === "cidr-types-none") {
+    document.querySelectorAll("input[name='cidr-type']").forEach((el) => { el.checked = false; });
+    return;
+  }
+  if (action === "lab-start-cidr") {
+    const data = state.sectionData;
+    const engine = cidrDrillEngine();
+    if (!data || !engine) return;
+    let mode;
+    let types;
+    let perType;
+    const typeInputs = document.querySelectorAll("input[name='cidr-type']");
+    if (typeInputs.length) {
+      mode = document.querySelector("input[name='cidr-mode']:checked")?.value || "practice";
+      perType = document.querySelector("input[name='cidr-per-type']:checked")?.value || "3";
+      types = [...document.querySelectorAll("input[name='cidr-type']:checked")].map((el) => el.value);
+      if (!types.length) {
+        toast("Pick at least one question pattern.");
+        return;
+      }
+    } else if (state.lastCidrDrillConfig) {
+      ({ mode, types, perType } = state.lastCidrDrillConfig);
+    } else {
+      mode = "practice";
+      perType = "3";
+      types = engine.TYPES.map((t) => t.id);
+    }
+    state.lastCidrDrillConfig = { mode, types, perType };
+    if (!initCidrDrillRun(data.section.id, mode, types, perType)) {
+      toast("Could not build the drill. Try more question patterns.");
+      return;
+    }
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "lab-cidr-answer") {
+    const run = state.cidrDrillRun;
+    if (!run || run.finished) return;
+    if (run.mode === "practice" && run.revealed) return;
+    const choice = actionEl.dataset.choice;
+    const question = run.questions[run.index];
+    run.selected = choice;
+    const correct = choice === question.answer;
+    run.answers.push({ question, selected: choice, correct });
+    if (correct) run.correct += 1;
+    if (run.mode === "practice") {
+      run.revealed = true;
+      render({ scroll: "keep" });
+      return;
+    }
+    run.index += 1;
+    run.selected = null;
+    if (run.index >= run.questions.length) run.finished = true;
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "lab-cidr-next") {
+    const run = state.cidrDrillRun;
+    if (!run || run.finished || !run.revealed) return;
+    run.index += 1;
+    run.revealed = false;
+    run.selected = null;
+    if (run.index >= run.questions.length) run.finished = true;
+    render({ scroll: "top" });
+    return;
+  }
   if (action === "symptom-toggle-mask") {
     state.symptomsGuideMaskCauses = !state.symptomsGuideMaskCauses;
     if (!state.symptomsGuideMaskCauses) symptomsGuideRevealedIds().clear();
@@ -2652,7 +3394,8 @@ async function onClick(event) {
     const layout = mode === "practice"
       ? (document.querySelector("input[name='practice-layout']:checked")?.value || "single")
       : "single";
-    beginPractice(mode, sort, layout);
+    const bank = actionEl.dataset.bank || practiceBankFromRoute(parseHash());
+    beginPractice(mode, sort, layout, bank);
     return;
   }
   if (action === "practice-view-all") {
@@ -2662,6 +3405,7 @@ async function onClick(event) {
       mode: state.practiceRun.mode,
       sort: state.practiceRun.sort,
       layout: "all",
+      bank: state.practiceRun.bank || "1",
     }));
     render({ scroll: "top" });
     return;
@@ -2685,6 +3429,7 @@ async function onClick(event) {
       mode: state.practiceRun.mode,
       sort: state.practiceRun.sort,
       layout: "single",
+      bank: state.practiceRun.bank || "1",
     }));
     render({ scroll: "top" });
     return;
@@ -2717,6 +3462,28 @@ async function onClick(event) {
     run.selected = null;
     if (run.index >= run.questions.length) run.finished = true;
     render({ scroll: "top" });
+    return;
+  }
+  if (action === "start-flashcards") {
+    const deckKey = flashDeckSelection(parseHash());
+    const doShuffle = document.querySelector("input[name='flash-shuffle']")?.checked
+      ?? state.flashSession?.shuffle
+      ?? true;
+    beginFlashSession(deckKey, { shuffle: doShuffle });
+    return;
+  }
+  if (action === "flash-flip") {
+    toggleFlashFlip();
+    return;
+  }
+  if (action === "flash-rate") {
+    rateFlashcard(actionEl.dataset.rate);
+    return;
+  }
+  if (action === "flash-retry-learning") {
+    const cards = state.flashSession?.learning || [];
+    const deckKey = state.flashSession?.deckKey || state.flashDeckKey;
+    beginFlashSession(deckKey, { shuffle: true, cards });
     return;
   }
   if (action === "start-quiz") {
@@ -2892,6 +3659,22 @@ function onKey(event) {
   }
   const typing = ["INPUT", "TEXTAREA"].includes(event.target.tagName);
   if (typing) return;
+  if (parseHash().name === "flashcards-run" && state.flashSession && !state.flashSession.finished) {
+    const session = state.flashSession;
+    if (event.code === "Space") {
+      event.preventDefault();
+      toggleFlashFlip();
+      return;
+    }
+    if (session.flipped && event.key === "1") {
+      rateFlashcard("know");
+      return;
+    }
+    if (session.flipped && event.key === "2") {
+      rateFlashcard("learning");
+      return;
+    }
+  }
   const run = state.quizRun;
   if (!run || run.finished || parseHash().name !== "quiz") return;
   if (!run.revealed && /^[1-4]$/.test(event.key)) {
@@ -2963,8 +3746,13 @@ app.addEventListener("change", (event) => {
     if (parseHash().name === "quiz" && !state.quizRun) render({ scroll: "keep" });
     return;
   }
+  if (event.target.matches("input[name='flash-domain'], select[name='flash-section']")) {
+    if (parseHash().name === "flashcards") render({ scroll: "keep" });
+    return;
+  }
   if (event.target.matches("input[name='practice-mode'], input[name='practice-sort'], input[name='practice-layout']")) {
-    if (parseHash().name === "practice") render({ scroll: "keep" });
+    const name = parseHash().name;
+    if (name === "practice" || name === "practice-2") render({ scroll: "keep" });
   }
 });
 app.addEventListener("error", (event) => {
@@ -2976,11 +3764,13 @@ window.addEventListener("hashchange", () => {
   const route = parseHash();
   state.quizKey = "";
   state.quizRun = null;
+  if (route.name !== "flashcards-run") state.flashSession = null;
   state.acronymBank = null;
-  if (route.name !== "practice-run") state.practiceRun = null;
+  if (route.name !== "practice-run" && route.name !== "practice-2-run") state.practiceRun = null;
   if (route.name !== "sim") state.simSession = null;
   if (route.name !== "lab-order") state.methodologyLab = null;
   if (route.name !== "lab-cause") state.causeQuizRun = null;
+  if (route.name !== "lab-cidr") state.cidrDrillRun = null;
   if (route.name !== "guide-symptoms") {
     state.symptomsGuideBundle = null;
     state.symptomsGuideMaskCauses = false;
