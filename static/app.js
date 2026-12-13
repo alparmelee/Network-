@@ -17,7 +17,10 @@ const state = {
   termSort: localStorage.getItem("nplus-term-sort") === "appearance" ? "appearance" : "alpha",
   acronymBank: null,
   practiceTest: null,
+  practiceTestCache: null,
   practiceTestBank: "1",
+  practiceSetupUnit: 0,
+  practiceSetupObjective: "",
   practiceRun: null,
   simSession: null,
   methodologyLab: null,
@@ -218,14 +221,14 @@ function parseHash() {
     if (parts[1] === "run") return { name: "flashcards-run" };
     return { name: "flashcards", scope: "course" };
   }
-  if (parts[0] === "practice-2") {
-    if (parts[1] === "run") return { name: "practice-2-run", bank: "2" };
-    return { name: "practice-2", bank: "2" };
+  if (parts[0] === "practice" && parts[1] === "unit" && parts[2] && /^\d+$/.test(parts[2])) {
+    return { name: "practice", bank: "1", practiceUnit: Number(parts[2]) };
   }
-  if (parts[0] === "practice") {
-    if (parts[1] === "run") return { name: "practice-run", bank: "1" };
-    return { name: "practice", bank: "1" };
+  if (parts[0] === "practice" && parts[1] === "objective" && parts[2] && /^\d+\.\d+$/.test(parts[2])) {
+    return { name: "practice", bank: "1", practiceObjective: parts[2] };
   }
+  const practiceRoute = parsePracticeBankHash(parts);
+  if (practiceRoute) return practiceRoute;
   return { name: "home" };
 }
 
@@ -426,13 +429,23 @@ async function loadRoute(options = {}) {
     if (token !== loadToken) return;
     if (isPracticeRoute(route.name)) {
       const bank = practiceBankFromRoute(route);
+      if (route.practiceObjective) {
+        state.practiceSetupObjective = route.practiceObjective;
+        state.practiceSetupUnit = 0;
+      } else if (route.practiceUnit) {
+        state.practiceSetupUnit = route.practiceUnit;
+        state.practiceSetupObjective = "";
+      } else if (!isPracticeRunRoute(route.name)) {
+        state.practiceSetupUnit = 0;
+        state.practiceSetupObjective = "";
+      }
       await ensurePracticeTest(bank);
-      const running = route.name === "practice-run" || route.name === "practice-2-run";
+      const running = isPracticeRunRoute(route.name);
       if (running && !state.practiceRun) {
         try {
           const saved = JSON.parse(sessionStorage.getItem("nplus-practice-config") || "null");
           if (saved?.mode && saved?.sort && (!saved.bank || saved.bank === bank)) {
-            initPracticeRun(saved.mode, saved.sort, saved.layout || "single", bank);
+            initPracticeRun(saved.mode, saved.sort, saved.layout || "all", bank, saved.scope || "all");
           }
         } catch {
           // ignore bad saved setup
@@ -481,6 +494,7 @@ function shell(content) {
         <a class="top-link" href="#/">Guides</a>
         <a class="top-link" href="#/practice">Practice test 1</a>
         <a class="top-link" href="#/practice-2">Practice test 2</a>
+        <a class="top-link" href="#/practice-3">Practice test 3</a>
         <a class="top-link" href="#/flashcards">Flashcards</a>
         ${state.source === "page" ? "" : `<button class="edit-toggle${state.editing ? " on" : ""}" type="button" data-action="toggle-edit">
           ${state.editing ? "Editing on" : "Start editing"}
@@ -507,8 +521,8 @@ function render(options = {}) {
   else if (route.name === "lab-cidr") content = renderLabCidr();
   else if (route.name === "guide-cidr") content = renderCidrGuide(route);
   else if (route.name === "guide-symptoms") content = renderSymptomsGuide(route);
-  else if (route.name === "practice" || route.name === "practice-2") content = renderPracticeSetup();
-  else if (route.name === "practice-run" || route.name === "practice-2-run") content = renderPracticeRun();
+  else if (isPracticeSetupRoute(route.name)) content = renderPracticeSetup();
+  else if (isPracticeRunRoute(route.name)) content = renderPracticeRun();
   else if (route.name === "flashcards" || route.name === "flashcards-run") content = renderFlashcards(route);
   else if (route.name === "quiz") content = renderQuiz(route);
   else content = `<div class="wrap"><p class="banner">Unknown page. <a href="#/">Home</a></p></div>`;
@@ -642,6 +656,7 @@ function renderSectionRow(chapter, section, index) {
       </a>
       <a class="guide-quiz${section.term_count < 2 ? " is-wait" : ""}" href="#/s/${section.id}/quiz">Quiz</a>
       ${section.term_count > 0 ? `<a class="guide-quiz guide-flash" href="#/s/${section.id}/flashcards">Flashcards</a>` : ""}
+      ${sectionExamPracticeLink(section)}
       ${SYMPTOMS_GUIDE_SECTION_CODES.includes(section.code) ? `<a class="guide-quiz guide-symptoms" href="#/s/${section.id}/guide/symptoms">Symptoms</a>` : ""}
       ${sectionCidrRowLinks(section)}
       ${state.editing && !state.query.trim() ? `
@@ -681,6 +696,9 @@ function renderSection() {
         <div class="hero-cta">
           <a href="#/s/${section.id}/quiz">Practice quiz</a>
           <a href="#/s/${section.id}/flashcards">Flashcards</a>
+          ${sectionCoversExamObjectives(section)
+    ? `<a href="#/practice/objective/${esc(section.code)}">Dion exam questions (${esc(section.code)})</a>`
+    : ""}
           ${sectionHasSimulator(section) ? `
             <a href="#/s/${section.id}/sim/software">Software tools simulator</a>
             <a href="#/s/${section.id}/sim/device">Device commands simulator</a>
@@ -1132,57 +1150,345 @@ function renderTermEditor(term, index, total, groupKey = "") {
 
 const PRACTICE_DIFFICULTY_ORDER = { easy: 0, medium: 1, hard: 2 };
 
+const PRACTICE_BANK_META = {
+  1: {
+    slug: "practice",
+    runSlug: "practice-run",
+    label: "Practice test 1",
+    global: "PRACTICE_TEST",
+    file: "practice-test.json",
+  },
+  2: {
+    slug: "practice-2",
+    runSlug: "practice-2-run",
+    label: "Practice test 2",
+    global: "PRACTICE_TEST_2",
+    file: "practice-test-2.json",
+  },
+  3: {
+    slug: "practice-3",
+    runSlug: "practice-3-run",
+    label: "Practice test 3",
+    global: "PRACTICE_TEST_3",
+    file: "practice-test-3.json",
+  },
+};
+
+function practiceBankMeta(bank) {
+  return PRACTICE_BANK_META[bank] || PRACTICE_BANK_META["1"];
+}
+
+function parsePracticeBankHash(parts) {
+  const ordered = Object.entries(PRACTICE_BANK_META)
+    .sort((left, right) => right[1].slug.length - left[1].slug.length);
+  for (const [id, meta] of ordered) {
+    if (parts[0] !== meta.slug) continue;
+    if (parts[1] === "run") return { name: meta.runSlug, bank: id };
+    if (parts[1] === "unit" && parts[2] && /^\d+$/.test(parts[2])) {
+      return { name: meta.slug, bank: id, practiceUnit: Number(parts[2]) };
+    }
+    if (parts[1] === "objective" && parts[2] && /^\d+\.\d+$/.test(parts[2])) {
+      return { name: meta.slug, bank: id, practiceObjective: parts[2] };
+    }
+    return { name: meta.slug, bank: id };
+  }
+  return null;
+}
+
+function isPracticeRunRoute(name) {
+  return Object.values(PRACTICE_BANK_META).some((meta) => name === meta.runSlug);
+}
+
+function isPracticeSetupRoute(name) {
+  return Object.values(PRACTICE_BANK_META).some((meta) => name === meta.slug);
+}
+
 function isPracticeRoute(name) {
-  return name === "practice"
-    || name === "practice-run"
-    || name === "practice-2"
-    || name === "practice-2-run";
+  return isPracticeSetupRoute(name) || isPracticeRunRoute(name);
 }
 
 function practiceBankFromRoute(route) {
-  return route?.bank === "2" ? "2" : "1";
+  if (route?.bank && PRACTICE_BANK_META[route.bank]) return String(route.bank);
+  for (const [id, meta] of Object.entries(PRACTICE_BANK_META)) {
+    if (route?.name === meta.slug || route?.name === meta.runSlug) return id;
+  }
+  return "1";
 }
 
 function practiceSetupPath(bank) {
-  return bank === "2" ? "#/practice-2" : "#/practice";
+  return `#/${practiceBankMeta(bank).slug}`;
 }
 
 function practiceRunPath(bank) {
-  return bank === "2" ? "#/practice-2/run" : "#/practice/run";
+  return `#/${practiceBankMeta(bank).slug}/run`;
+}
+
+function practiceDocumentTitle(bank) {
+  return `${practiceBankMeta(bank).label} — Network+`;
+}
+
+function practiceTestNavLinks(currentBank) {
+  const objective = state.practiceSetupObjective;
+  const unit = state.practiceSetupUnit;
+  return Object.entries(PRACTICE_BANK_META)
+    .filter(([id]) => id !== currentBank)
+    .map(([id, meta]) => {
+      let href = `#/${meta.slug}`;
+      if (objective) href = practiceSetupPathForObjective(id, objective);
+      else if (unit) href = practiceSetupPathForUnit(id, unit);
+      return `<a href="${href}">${esc(meta.label)}</a>`;
+    })
+    .join(" · ");
 }
 
 function practiceTestUrl(bank = "1") {
   const base = location.href.split("#")[0];
   const inStatic = /\/static\/[^/]*$/i.test(base.replace(/\\/g, "/"));
-  const file = bank === "2" ? "practice-test-2.json" : "practice-test.json";
+  const file = practiceBankMeta(bank).file;
   const prefix = inStatic ? file : `static/${file}`;
   return new URL(prefix, base).href;
 }
 
+async function loadPracticeBankRaw(bankId) {
+  const embedded = window[practiceBankMeta(bankId).global];
+  if (embedded) return embedded;
+  const response = await fetch(practiceTestUrl(bankId));
+  if (!response.ok) throw new Error(`Practice test ${bankId} could not be loaded`);
+  return response.json();
+}
+
+function practiceReviewEntriesFromBank(bankData, bankId) {
+  const ids = bankData?.review_ids;
+  if (!Array.isArray(ids)) return [];
+  return ids
+    .map((id) => ({ bank: String(bankId), id: Number(id) }))
+    .filter((entry) => entry.id > 0);
+}
+
+function practiceReviewEntries(testBank) {
+  if (Array.isArray(testBank?.review_entries)) return testBank.review_entries;
+  return practiceReviewEntriesFromBank(testBank, testBank?.context_bank || state.practiceTestBank || "1");
+}
+
+function practiceQuestionKey(question) {
+  if (question?.practice_uid) return question.practice_uid;
+  const bank = question?.practice_bank || state.practiceTestBank || "1";
+  return `${bank}:${question?.id}`;
+}
+
+function questionMatchesReviewEntry(question, entry) {
+  return String(question.practice_bank || "1") === String(entry.bank)
+    && Number(question.id) === Number(entry.id);
+}
+
+function buildMergedPracticeBank(contextBank) {
+  const questions = [];
+  const review_entries = [];
+  for (const [bankId] of Object.entries(PRACTICE_BANK_META)) {
+    const bank = state.practiceTestCache?.[bankId];
+    if (!bank?.questions?.length) continue;
+    review_entries.push(...practiceReviewEntriesFromBank(bank, bankId));
+    const label = practiceBankMeta(bankId).label;
+    for (const question of bank.questions) {
+      questions.push({
+        ...question,
+        practice_bank: bankId,
+        practice_test_label: label,
+        practice_uid: `${bankId}:${question.id}`,
+      });
+    }
+  }
+  return {
+    format: 1,
+    title: "Network+ Dion practice exams",
+    source: "Practice tests 1, 2, and 3 combined",
+    count: questions.length,
+    questions,
+    review_entries,
+    context_bank: contextBank,
+    merged: true,
+  };
+}
+
 async function ensurePracticeTest(bank = "1") {
-  const key = bank === "2" ? "2" : "1";
-  if (state.practiceTestBank !== key) {
-    state.practiceTest = null;
-    state.practiceTestBank = key;
-  }
-  if (state.practiceTest) return state.practiceTest;
-  if (key === "2" && window.PRACTICE_TEST_2) {
-    state.practiceTest = window.PRACTICE_TEST_2;
-    return state.practiceTest;
-  }
-  if (key === "1" && window.PRACTICE_TEST) {
-    state.practiceTest = window.PRACTICE_TEST;
-    return state.practiceTest;
-  }
-  const response = await fetch(practiceTestUrl(key));
-  if (!response.ok) throw new Error("Practice test file could not be loaded");
-  state.practiceTest = await response.json();
+  const key = PRACTICE_BANK_META[bank] ? String(bank) : "1";
+  if (!state.practiceTestCache) state.practiceTestCache = {};
+  await Promise.all(Object.keys(PRACTICE_BANK_META).map(async (bankId) => {
+    if (!state.practiceTestCache[bankId]) {
+      state.practiceTestCache[bankId] = await loadPracticeBankRaw(bankId);
+    }
+  }));
+  state.practiceTest = buildMergedPracticeBank(key);
+  state.practiceTestBank = key;
   return state.practiceTest;
 }
 
 function objectiveSortKey(code) {
   const [major, minor] = String(code || "0.0").split(".").map(Number);
   return [major || 0, minor || 0];
+}
+
+const PRACTICE_EXAM_UNIT_MAX = 5;
+const PRACTICE_DEFAULT_LAYOUT = "all";
+
+function practiceQuestionChapter(question) {
+  return Number(question.chapter) || Number(question.domain) || 0;
+}
+
+function practiceChapterCounts(testBank) {
+  const counts = {};
+  for (const question of testBank?.questions || []) {
+    const chapter = practiceQuestionChapter(question);
+    if (chapter >= 1 && chapter <= PRACTICE_EXAM_UNIT_MAX) {
+      counts[chapter] = (counts[chapter] || 0) + 1;
+    }
+  }
+  return counts;
+}
+
+function practiceChapterTitle(chapterNum, testBank = state.practiceTest) {
+  const num = Number(chapterNum);
+  const book = catalog();
+  const chapter = book?.chapters?.find((item) => Number(item.number) === num);
+  if (chapter) return `Chapter ${chapter.number} · ${chapter.title}`;
+  const sample = testBank?.questions?.find((q) => practiceQuestionChapter(q) === num);
+  if (sample?.domain_title) return `Domain ${num} · ${sample.domain_title}`;
+  return `Unit ${num}`;
+}
+
+function normalizePracticeScope(scope) {
+  if (scope === "review") return "review";
+  if (!scope || scope === "all") return "all";
+  const objectiveMatch = String(scope).match(/^objective:(\d+\.\d+)$/);
+  if (objectiveMatch) return `objective:${objectiveMatch[1]}`;
+  if (/^\d+\.\d+$/.test(String(scope))) return `objective:${scope}`;
+  const chapterMatch = String(scope).match(/^chapter:(\d+)$/);
+  if (chapterMatch) return `chapter:${chapterMatch[1]}`;
+  if (/^\d+$/.test(String(scope))) return `chapter:${scope}`;
+  return "all";
+}
+
+function practiceObjectiveCounts(testBank) {
+  const counts = {};
+  for (const question of testBank?.questions || []) {
+    const code = String(question.objective || "").trim();
+    if (!/^\d+\.\d+$/.test(code)) continue;
+    counts[code] = (counts[code] || 0) + 1;
+  }
+  return counts;
+}
+
+function practiceSectionMeta(objectiveCode) {
+  const code = String(objectiveCode || "").trim();
+  const book = catalog();
+  if (book) {
+    for (const chapter of book.chapters || []) {
+      const section = (chapter.sections || []).find((item) => item.code === code);
+      if (section) return { code, title: section.title, chapter: chapter.number };
+    }
+  }
+  return { code, title: "", chapter: Number(code.split(".")[0]) || 0 };
+}
+
+function practiceObjectiveGroups(testBank) {
+  const counts = practiceObjectiveCounts(testBank);
+  const codes = Object.keys(counts).sort((left, right) => {
+    const [lMajor, lMinor] = objectiveSortKey(left);
+    const [rMajor, rMinor] = objectiveSortKey(right);
+    return lMajor - rMajor || lMinor - rMinor;
+  });
+  const groups = [];
+  let chapter = 0;
+  for (const code of codes) {
+    const meta = practiceSectionMeta(code);
+    if (meta.chapter !== chapter) {
+      chapter = meta.chapter;
+      groups.push({ chapter, title: practiceChapterTitle(chapter, testBank), items: [] });
+    }
+    groups[groups.length - 1].items.push({
+      code,
+      count: counts[code],
+      title: meta.title,
+    });
+  }
+  return groups;
+}
+
+function practiceObjectiveLabel(code, testBank = state.practiceTest) {
+  const meta = practiceSectionMeta(code);
+  const suffix = meta.title ? ` · ${meta.title}` : "";
+  const counts = practiceObjectiveCounts(testBank);
+  const total = counts[code] || 0;
+  return `${meta.code}${suffix}${total ? ` (${total})` : ""}`;
+}
+
+function practiceQuestionSet(testBank, scope) {
+  const all = testBank?.questions || [];
+  const normalized = normalizePracticeScope(scope);
+  if (normalized === "review") {
+    const entries = practiceReviewEntries(testBank);
+    return entries.length
+      ? all.filter((question) => entries.some((entry) => questionMatchesReviewEntry(question, entry)))
+      : [];
+  }
+  const objectiveMatch = normalized.match(/^objective:(\d+\.\d+)$/);
+  if (objectiveMatch) {
+    const code = objectiveMatch[1];
+    return all.filter((question) => String(question.objective) === code);
+  }
+  const chapterMatch = normalized.match(/^chapter:(\d+)$/);
+  if (chapterMatch) {
+    const unit = Number(chapterMatch[1]);
+    return all.filter((question) => practiceQuestionChapter(question) === unit);
+  }
+  return all;
+}
+
+function practiceReviewCountForScope(testBank, scope) {
+  const entries = practiceReviewEntries(testBank);
+  if (!entries.length) return 0;
+  return practiceQuestionSet(testBank, scope)
+    .filter((question) => entries.some((entry) => questionMatchesReviewEntry(question, entry)))
+    .length;
+}
+
+function practiceScopeSummary(scope, testBank) {
+  const normalized = normalizePracticeScope(scope);
+  if (normalized === "review") return "Review deck";
+  const objectiveMatch = normalized.match(/^objective:(\d+\.\d+)$/);
+  if (objectiveMatch) return practiceObjectiveLabel(objectiveMatch[1], testBank).replace(/\s*\(\d+\)$/, "");
+  const chapterMatch = normalized.match(/^chapter:(\d+)$/);
+  if (chapterMatch) return practiceChapterTitle(chapterMatch[1], testBank);
+  return "";
+}
+
+function sectionCoversExamObjectives(section) {
+  return /^\d+\.\d+$/.test(String(section?.code || ""))
+    && Number(section.code.split(".")[0]) <= PRACTICE_EXAM_UNIT_MAX;
+}
+
+function sectionExamPracticeLink(section) {
+  if (!sectionCoversExamObjectives(section)) return "";
+  return `<a class="guide-quiz guide-practice" href="#/practice/objective/${esc(section.code)}">Exam practice</a>`;
+}
+
+function questionMarkedForReview(testBank, question) {
+  const entries = practiceReviewEntries(testBank);
+  if (!entries.length || !question) return false;
+  if (typeof question === "object") {
+    return entries.some((entry) => questionMatchesReviewEntry(question, entry));
+  }
+  return entries.some((entry) => Number(entry.id) === Number(question));
+}
+
+function practiceSetupPathForUnit(bank, unit) {
+  const slug = practiceBankMeta(bank).slug;
+  return `#/${slug}/unit/${unit}`;
+}
+
+function practiceSetupPathForObjective(bank, objectiveCode) {
+  const slug = practiceBankMeta(bank).slug;
+  return `#/${slug}/objective/${objectiveCode}`;
 }
 
 function sortPracticeQuestions(questions, sort) {
@@ -1197,6 +1503,7 @@ function sortPracticeQuestions(questions, sort) {
     return left.domain - right.domain
       || lMajor - rMajor
       || lMinor - rMinor
+      || Number(left.practice_bank) - Number(right.practice_bank)
       || left.id - right.id;
   });
   return copy;
@@ -2223,32 +2530,77 @@ function renderSim() {
   `;
 }
 
-function renderPracticeLabels(question) {
+function renderPracticeLabels(question, options = {}) {
+  const testBank = options.testBank || state.practiceTest;
+  const reviewTag = questionMarkedForReview(testBank, question)
+    ? `<span class="practice-tag practice-tag-review">Missed on first attempt</span>`
+    : "";
+  const testTag = question.practice_test_label
+    ? `<span class="practice-tag">${esc(question.practice_test_label)}</span>`
+    : "";
   return `
     <div class="practice-labels">
+      ${testTag}
       <span class="practice-tag">Domain ${esc(question.domain)} · ${esc(question.domain_title)}</span>
       <span class="practice-tag">Objective ${esc(question.objective)}</span>
       <span class="practice-tag difficulty-${esc(question.difficulty)}">${esc(practiceDifficultyLabel(question.difficulty))}</span>
       <span class="practice-tag">Q${esc(question.id)}</span>
+      ${reviewTag}
     </div>
   `;
 }
 
 function renderPracticeSetup() {
   const bank = practiceBankFromRoute(parseHash());
-  document.title = bank === "2" ? "Practice test 2 — Network+" : "Practice test — Network+";
+  document.title = practiceDocumentTitle(bank);
   const testBank = state.practiceTest;
   if (!testBank) return `<div class="wrap"><p class="lede">Loading the practice test...</p></div>`;
   const mode = document.querySelector("input[name='practice-mode']:checked")?.value || "practice";
   const sort = document.querySelector("input[name='practice-sort']:checked")?.value || "chapter";
-  const layout = document.querySelector("input[name='practice-layout']:checked")?.value || "single";
+  const layout = document.querySelector("input[name='practice-layout']:checked")?.value || PRACTICE_DEFAULT_LAYOUT;
+  let scope = document.querySelector("input[name='practice-scope']:checked")?.value;
+  if (!scope && state.practiceSetupObjective) scope = `objective:${state.practiceSetupObjective}`;
+  else if (!scope && state.practiceSetupUnit) scope = `chapter:${state.practiceSetupUnit}`;
+  scope = scope || "all";
+  const reviewCount = practiceReviewEntries(testBank).length;
+  const objectiveGroups = practiceObjectiveGroups(testBank);
   const counts = { easy: 0, medium: 0, hard: 0 };
   for (const question of testBank.questions) counts[question.difficulty] += 1;
+  const objectiveBlocks = objectiveGroups.map((group) => {
+    const rows = group.items.map((item) => {
+      const value = `objective:${item.code}`;
+      const missed = practiceReviewCountForScope(testBank, value);
+      const missNote = missed ? ` · ${missed} to review` : "";
+      const title = item.title ? ` · ${item.title}` : "";
+      return `
+          <label class="practice-objective-option"><input type="radio" name="practice-scope" value="${esc(value)}" ${scope === value ? "checked" : ""}> <span class="practice-objective-code">${esc(item.code)}</span>${esc(title)} <span class="practice-objective-count">(${item.count}${missNote})</span></label>
+      `;
+    }).join("");
+    return `
+        <div class="practice-objective-group">
+          <p class="practice-objective-heading">${esc(group.title)}</p>
+          <div class="practice-objective-grid">${rows}</div>
+        </div>
+    `;
+  }).join("");
+  const filterHint = state.practiceSetupObjective
+    ? `Objective ${esc(state.practiceSetupObjective)}`
+    : state.practiceSetupUnit
+      ? `Chapter ${state.practiceSetupUnit} (all objectives)`
+      : "";
+  const scopeFieldset = `
+        <fieldset class="quiz-scope practice-scope-fieldset">
+          <legend>Questions</legend>
+          <label><input type="radio" name="practice-scope" value="all" ${scope === "all" ? "checked" : ""}> All questions from tests 1–3 (${testBank.count})</label>
+          ${reviewCount ? `<label><input type="radio" name="practice-scope" value="review" ${scope === "review" ? "checked" : ""}> Review only — missed on your first attempt (${reviewCount})</label>` : ""}
+          ${objectiveBlocks ? `<p class="form-help practice-scope-divider">By objective (1.1, 1.2, …)</p>${objectiveBlocks}` : ""}
+        </fieldset>
+  `;
   const layoutFieldset = mode === "practice" ? `
         <fieldset class="quiz-scope">
           <legend>Practice layout</legend>
+          <label><input type="radio" name="practice-layout" value="all" ${layout !== "single" ? "checked" : ""}> View all questions at once (toggle each answer)</label>
           <label><input type="radio" name="practice-layout" value="single" ${layout === "single" ? "checked" : ""}> One question at a time</label>
-          <label><input type="radio" name="practice-layout" value="all" ${layout === "all" ? "checked" : ""}> View all questions at once (toggle each answer)</label>
         </fieldset>
   ` : "";
   return `
@@ -2256,8 +2608,8 @@ function renderPracticeSetup() {
       <header class="page-head">
         <p class="eyebrow">CompTIA N10-009</p>
         <h1>${esc(testBank.title)}</h1>
-        <p class="lede">${testBank.count} multiple-choice questions from <strong>${esc(testBank.source)}</strong>. Labels show domain, objective, difficulty, and original question number.</p>
-        ${bank === "2" ? `<p class="form-help"><a href="#/practice">Practice test 1</a> · Second full-length set from your Test 2 results.</p>` : `<p class="form-help"><a href="#/practice-2">Practice test 2</a></p>`}
+        <p class="lede"><strong>${testBank.count}</strong> questions pooled from all three Dion exports. Labels include which test (1–3), domain, objective, and question number.</p>
+        <p class="form-help">${practiceTestNavLinks(bank)}${filterHint ? ` · ${filterHint}` : ""}</p>
       </header>
       <div class="card">
         <h2>Start a session</h2>
@@ -2266,13 +2618,17 @@ function renderPracticeSetup() {
           <label><input type="radio" name="practice-mode" value="practice" ${mode === "practice" ? "checked" : ""}> Practice mode — study one at a time or browse the full answer key</label>
           <label><input type="radio" name="practice-mode" value="quiz" ${mode === "quiz" ? "checked" : ""}> Quiz mode — answer the full set, then see your score</label>
         </fieldset>
+        ${scopeFieldset}
         ${layoutFieldset}
         <fieldset class="quiz-scope">
           <legend>Order</legend>
           <label><input type="radio" name="practice-sort" value="chapter" ${sort === "chapter" ? "checked" : ""}> By chapter and objective (1.1 → 5.5)</label>
           <label><input type="radio" name="practice-sort" value="difficulty" ${sort === "difficulty" ? "checked" : ""}> By difficulty (Easy ${counts.easy} · Medium ${counts.medium} · Hard ${counts.hard})</label>
         </fieldset>
-        <button class="btn" type="button" data-action="start-practice">Start</button>
+        <div class="btn-row">
+          <button class="btn" type="button" data-action="start-practice">Start</button>
+          ${reviewCount ? `<button class="btn ghost" type="button" data-action="start-practice" data-scope="review">Start review deck (${reviewCount})</button>` : ""}
+        </div>
       </div>
     </div>
   `;
@@ -2281,7 +2637,7 @@ function renderPracticeSetup() {
 function renderPracticeRun() {
   const run = state.practiceRun;
   const setupPath = practiceSetupPath(run?.bank || practiceBankFromRoute(parseHash()));
-  document.title = run?.bank === "2" ? "Practice test 2 — Network+" : "Practice test — Network+";
+  document.title = practiceDocumentTitle(run?.bank || practiceBankFromRoute(parseHash()));
   if (!run) {
     return `<div class="wrap practice-wrap"><p class="banner">No active session. <a href="${setupPath}">Set up a practice test</a>.</p></div>`;
   }
@@ -2315,9 +2671,10 @@ function renderPracticeRun() {
     <div class="wrap practice-wrap">
       <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="practice-meta">
-        <span>${run.bank === "2" ? "Practice test 2" : "Practice test 1"}</span>
+        <span>${esc(practiceBankMeta(run.bank || "1").label)}</span>
         <span>${run.mode === "practice" ? "Practice mode" : "Quiz mode"}</span>
         <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
+        ${practiceScopeSummary(run.scope, state.practiceTest) ? `<span>${esc(practiceScopeSummary(run.scope, state.practiceTest))}</span>` : ""}
         <span>Question ${run.index + 1} of ${total}</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
@@ -2337,12 +2694,13 @@ function renderPracticeAll(run) {
   const revealed = run.revealedAll || {};
   const total = run.questions.length;
   const items = run.questions.map((question, index) => {
-    const show = Boolean(revealed[question.id]);
+    const qkey = practiceQuestionKey(question);
+    const show = Boolean(revealed[qkey]);
     return `
-    <article class="card practice-all-card" id="practice-q-${question.id}">
+    <article class="card practice-all-card" id="practice-q-${esc(qkey)}">
       <div class="practice-all-head">
         <p class="practice-all-index">Question ${index + 1} of ${total}</p>
-        <button class="mini practice-toggle${show ? " on" : ""}" type="button" data-action="practice-toggle-answer" data-id="${question.id}" aria-pressed="${show}">
+        <button class="mini practice-toggle${show ? " on" : ""}" type="button" data-action="practice-toggle-answer" data-id="${esc(qkey)}" aria-pressed="${show}">
           ${show ? "Hide answer" : "Show answer"}
         </button>
       </div>
@@ -2364,8 +2722,9 @@ function renderPracticeAll(run) {
     <div class="wrap practice-wrap practice-all-wrap">
       <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="practice-meta">
-        <span>${run.bank === "2" ? "Practice test 2" : "Practice test 1"} · all questions</span>
+        <span>${esc(practiceBankMeta(run.bank || "1").label)} · all questions</span>
         <span>${run.sort === "difficulty" ? "Sorted by difficulty" : "Sorted by chapter/objective"}</span>
+        ${practiceScopeSummary(run.scope, state.practiceTest) ? `<span>${esc(practiceScopeSummary(run.scope, state.practiceTest))}</span>` : ""}
         <span>${total} questions</span>
       </div>
       <div class="btn-row">
@@ -2399,26 +2758,29 @@ function renderPracticeScore() {
       <a class="back" href="${practiceSetupPath(run.bank)}">Back to setup</a>
       <div class="card">
         <p class="score">${run.correct} of ${total}</p>
-        <p class="subtitle">${run.correct === total ? "Perfect run." : "Review the misses below."}</p>
+        <p class="subtitle">${run.correct === total ? "Perfect run." : "Review the misses below."}${practiceScopeSummary(run.scope, state.practiceTest) ? ` · ${esc(practiceScopeSummary(run.scope, state.practiceTest))}` : ""}</p>
         ${missed.length ? `<ul class="missed practice-missed">${review}</ul>` : ""}
         <div class="btn-row">
-          <button class="btn" type="button" data-action="start-practice" data-mode="${esc(run.mode)}" data-sort="${esc(run.sort)}" data-bank="${esc(run.bank || "1")}">Run again</button>
+          <button class="btn" type="button" data-action="start-practice" data-mode="${esc(run.mode)}" data-sort="${esc(run.sort)}" data-bank="${esc(run.bank || "1")}" data-scope="${esc(run.scope || "all")}">Run again</button>
         </div>
       </div>
     </div>
   `;
 }
 
-function initPracticeRun(mode, sort, layout = "single", bank = "1") {
+function initPracticeRun(mode, sort, layout = PRACTICE_DEFAULT_LAYOUT, bank = "1", scope = "all") {
   const testBank = state.practiceTest;
-  if (!testBank?.questions?.length) return false;
+  const safeScope = normalizePracticeScope(scope);
+  const pool = practiceQuestionSet(testBank, safeScope);
+  if (!pool.length) return false;
   const safeLayout = mode === "practice" && layout === "all" ? "all" : "single";
   state.practiceRun = {
-    bank: bank === "2" ? "2" : "1",
+    bank: PRACTICE_BANK_META[bank] ? String(bank) : "1",
     mode,
     sort,
+    scope: safeScope,
     layout: safeLayout,
-    questions: sortPracticeQuestions(testBank.questions, sort),
+    questions: sortPracticeQuestions(pool, sort),
     index: 0,
     revealed: false,
     selected: null,
@@ -2430,10 +2792,14 @@ function initPracticeRun(mode, sort, layout = "single", bank = "1") {
   return true;
 }
 
-function beginPractice(mode, sort, layout = "single", bank) {
+function beginPractice(mode, sort, layout = PRACTICE_DEFAULT_LAYOUT, bank, scope = "all") {
   const testBank = bank || practiceBankFromRoute(parseHash());
-  if (!initPracticeRun(mode, sort, layout, testBank)) {
-    toast("Practice test is not loaded yet.");
+  const safeScope = normalizePracticeScope(scope);
+  if (!initPracticeRun(mode, sort, layout, testBank, safeScope)) {
+    if (safeScope === "review") toast("No review questions are configured for this test.");
+    else if (safeScope.startsWith("objective:")) toast("No practice questions for that objective in this test bank.");
+    else if (safeScope.startsWith("chapter:")) toast("No practice questions for that chapter in this test bank.");
+    else toast("Practice test is not loaded yet.");
     return;
   }
   sessionStorage.setItem("nplus-practice-config", JSON.stringify({
@@ -2441,8 +2807,9 @@ function beginPractice(mode, sort, layout = "single", bank) {
     sort,
     layout: state.practiceRun.layout,
     bank: state.practiceRun.bank,
+    scope: state.practiceRun.scope,
   }));
-  const runRoute = testBank === "2" ? "practice-2-run" : "practice-run";
+  const runRoute = practiceBankMeta(testBank).runSlug;
   if (parseHash().name !== runRoute) location.hash = practiceRunPath(testBank);
   else render({ scroll: "top" });
 }
@@ -3392,10 +3759,13 @@ async function onClick(event) {
       || document.querySelector("input[name='practice-sort']:checked")?.value
       || "chapter";
     const layout = mode === "practice"
-      ? (document.querySelector("input[name='practice-layout']:checked")?.value || "single")
+      ? (document.querySelector("input[name='practice-layout']:checked")?.value || PRACTICE_DEFAULT_LAYOUT)
       : "single";
+    const scope = actionEl.dataset.scope
+      || document.querySelector("input[name='practice-scope']:checked")?.value
+      || "all";
     const bank = actionEl.dataset.bank || practiceBankFromRoute(parseHash());
-    beginPractice(mode, sort, layout, bank);
+    beginPractice(mode, sort, layout, bank, scope);
     return;
   }
   if (action === "practice-view-all") {
@@ -3406,6 +3776,7 @@ async function onClick(event) {
       sort: state.practiceRun.sort,
       layout: "all",
       bank: state.practiceRun.bank || "1",
+      scope: state.practiceRun.scope || "all",
     }));
     render({ scroll: "top" });
     return;
@@ -3413,7 +3784,8 @@ async function onClick(event) {
   if (action === "practice-toggle-answer") {
     const run = state.practiceRun;
     if (!run || run.layout !== "all") return;
-    const id = Number(actionEl.dataset.id);
+    const id = actionEl.dataset.id;
+    if (!id) return;
     if (!run.revealedAll) run.revealedAll = {};
     run.revealedAll[id] = !run.revealedAll[id];
     render({ scroll: "keep" });
@@ -3430,6 +3802,7 @@ async function onClick(event) {
       sort: state.practiceRun.sort,
       layout: "single",
       bank: state.practiceRun.bank || "1",
+      scope: state.practiceRun.scope || "all",
     }));
     render({ scroll: "top" });
     return;
@@ -3750,9 +4123,9 @@ app.addEventListener("change", (event) => {
     if (parseHash().name === "flashcards") render({ scroll: "keep" });
     return;
   }
-  if (event.target.matches("input[name='practice-mode'], input[name='practice-sort'], input[name='practice-layout']")) {
+  if (event.target.matches("input[name='practice-mode'], input[name='practice-sort'], input[name='practice-layout'], input[name='practice-scope']")) {
     const name = parseHash().name;
-    if (name === "practice" || name === "practice-2") render({ scroll: "keep" });
+    if (isPracticeSetupRoute(name)) render({ scroll: "keep" });
   }
 });
 app.addEventListener("error", (event) => {
@@ -3766,7 +4139,7 @@ window.addEventListener("hashchange", () => {
   state.quizRun = null;
   if (route.name !== "flashcards-run") state.flashSession = null;
   state.acronymBank = null;
-  if (route.name !== "practice-run" && route.name !== "practice-2-run") state.practiceRun = null;
+  if (!isPracticeRunRoute(route.name)) state.practiceRun = null;
   if (route.name !== "sim") state.simSession = null;
   if (route.name !== "lab-order") state.methodologyLab = null;
   if (route.name !== "lab-cause") state.causeQuizRun = null;

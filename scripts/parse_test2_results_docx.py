@@ -187,6 +187,15 @@ def parse_questions(paragraphs: list[str]) -> list[dict]:
 
 
 def write_bank(questions: list[dict], docx_name: str) -> None:
+    review_ids: list[int] | None = None
+    existing = ROOT / "data" / "practice-test-2.json"
+    if existing.is_file():
+        try:
+            prior = json.loads(existing.read_text(encoding="utf-8"))
+            if isinstance(prior.get("review_ids"), list):
+                review_ids = prior["review_ids"]
+        except (json.JSONDecodeError, OSError):
+            pass
     payload = {
         "format": 1,
         "title": "Network+ Practice Test 2",
@@ -194,6 +203,8 @@ def write_bank(questions: list[dict], docx_name: str) -> None:
         "count": len(questions),
         "questions": questions,
     }
+    if review_ids is not None:
+        payload["review_ids"] = review_ids
     body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     for target in (ROOT / "data" / "practice-test-2.json", ROOT / "static" / "practice-test-2.json"):
         target.write_text(body, encoding="utf-8")

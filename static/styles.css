@@ -635,6 +635,28 @@ form.term { margin: 0; }
 .practice-tag.difficulty-easy { background: #dcfce7; color: var(--good); }
 .practice-tag.difficulty-medium { background: #ffedd5; color: var(--warn); }
 .practice-tag.difficulty-hard { background: var(--bad-soft); color: var(--bad); }
+.practice-tag.practice-tag-review { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.practice-scope-divider { margin: 0.75rem 0 0.35rem; }
+.practice-objective-group { margin-top: 0.75rem; }
+.practice-objective-heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.practice-objective-grid {
+  display: grid;
+  gap: 0.35rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+.practice-objective-option {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  font-size: 0.92rem;
+}
+.practice-objective-code { font-weight: 600; }
+.practice-objective-count { color: var(--muted); white-space: nowrap; }
 .practice-review { list-style: none; margin: 0; padding: 0 0 1rem; border-bottom: 1px solid var(--line); }
 .practice-review:last-child { border-bottom: 0; padding-bottom: 0; }
 .practice-missed { padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }

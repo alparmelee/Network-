@@ -2614,5 +2614,34 @@
       "chapter": 4,
       "explanation": "**D. Security through isolation** is correct. Network segmentation in computer networking is the act of splitting a computer network into subnetworks, each being a network segment. Advantages of such splitting are primarily for increasing performance and improving security through isolation. Link aggregation is the combining of multiple network connections in parallel by any of several methods, in order to increase throughput beyond what a single connection could sustain, to provide redundancy in case one of the links should fail, or both. Port mirroring is used on a network switch to send a copy of network packets seen on one switch port to a network monitoring connection on another switch port. Redundancy is an operational requirement of the data center that refers to the duplication of certain components or functions of a system so that if they fail or need to be taken down for maintenance, others can take over while maintaining high availability of your network and systems. Network segmentation, by itself, does not provide link aggregation, port mirroring, or additional redundancy."
     }
+  ],
+  "review_ids": [
+    7,
+    9,
+    14,
+    15,
+    23,
+    25,
+    30,
+    32,
+    37,
+    38,
+    41,
+    42,
+    46,
+    53,
+    55,
+    56,
+    59,
+    61,
+    64,
+    67,
+    71,
+    72,
+    77,
+    79,
+    83,
+    86,
+    89
   ]
 }
