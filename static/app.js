@@ -74,6 +74,7 @@ function resolveImageUrl(value) {
       path.startsWith("troubleshoot-images/")
       || path.startsWith("review-images/")
       || path.startsWith("cidr-images/")
+      || path.startsWith("exam-highlight-images/")
     ) {
       return `${staticAssetPrefix()}${path}`;
     }
@@ -1541,11 +1542,17 @@ function collectPracticeTerms() {
   const terms = [];
   for (const chapter of book.chapters || []) {
     for (const section of chapter.sections || []) {
+      const categories = new Map(
+        (section.categories || []).map((category) => [Number(category.id), category.name]),
+      );
       for (const term of section.terms || []) {
+        const categoryName = categories.get(Number(term.category_id)) || "";
         terms.push({
           ...term,
           section_code: section.code,
           chapter: Number(chapter.number),
+          category_name: categoryName,
+          exam_highlight: /practice exam highlight/i.test(categoryName),
         });
       }
     }
@@ -1553,13 +1560,34 @@ function collectPracticeTerms() {
   return terms;
 }
 
+function termMatchesPracticeQuestion(term, question, answer, haystack) {
+  const name = usablePracticeTermName(term.name);
+  if (!name) return { match: false, score: 0 };
+  const answerNorm = usablePracticeTermName(answer?.text || "");
+  const exactAnswer = Boolean(answerNorm) && (name === answerNorm || answerNorm.includes(name) || name.includes(answerNorm));
+  const inHay = haystack.includes(` ${name} `);
+  const tokens = name.split(" ").filter((part) => part.length > 3);
+  const tokenHit = tokens.some((part) => haystack.includes(` ${part} `));
+  if (!exactAnswer && !inHay && !tokenHit) return { match: false, score: 0 };
+  let score = name.length;
+  if (exactAnswer) score += 1000;
+  if (inHay) score += 200;
+  if (tokenHit) score += 80;
+  if (term.section_code === question.objective) score += 120;
+  if (term.exam_highlight && term.section_code === question.objective) score += 60;
+  if (Number(term.chapter) === Number(question.chapter)) score += 20;
+  return { match: true, score };
+}
+
 function relatedPracticeNote(question) {
   const answer = question.choices.find((choice) => choice.id === question.answer);
   if (!answer) return null;
-  const answerNorm = usablePracticeTermName(answer.text);
-  const stemPad = paddedPracticeText(question.stem);
+  const haystack = paddedPracticeText(
+    `${question.stem} ${answer.text} ${practiceExplanation(question)}`,
+  );
   let best = null;
   let bestScore = 0;
+  let objectiveFallback = null;
   const seen = new Set();
   for (const term of collectPracticeTerms()) {
     const name = usablePracticeTermName(term.name);
@@ -1567,19 +1595,18 @@ function relatedPracticeNote(question) {
     const key = `${term.section_code}:${name}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const exactAnswer = Boolean(answerNorm) && name === answerNorm;
-    const inStem = stemPad.includes(` ${name} `);
-    if (!exactAnswer && !inStem) continue;
-    let score = name.length;
-    if (exactAnswer) score += 1000;
-    if (term.section_code === question.objective) score += 80;
-    if (Number(term.chapter) === Number(question.chapter)) score += 20;
+    const { match, score } = termMatchesPracticeQuestion(term, question, answer, haystack);
+    if (term.exam_highlight && term.section_code === question.objective && !objectiveFallback) {
+      objectiveFallback = term;
+    }
+    if (!match) continue;
     if (score > bestScore) {
       bestScore = score;
       best = term;
     }
   }
-  return best;
+  if (best) return best;
+  return objectiveFallback;
 }
 
 function practiceExplanation(question) {

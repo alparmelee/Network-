@@ -16,7 +16,16 @@
           "title": "OSI Model",
           "summary": "Explain concepts related to the OSI reference model.",
           "sort_order": 0,
-          "categories": [],
+          "categories": [
+            {
+              "id": 158,
+              "section_id": 1,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
+              "parent_id": null
+            }
+          ],
           "terms": [
             {
               "id": 1,
@@ -89,6 +98,24 @@
               "image_url": "https://www.lifewire.com/thmb/3esvjgGCZIWvnUx6lFXSU3Vxr40=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/layers-of-the-osi-model-illustrated-818017-finalv1-8-ct-089b2573bf47462d85f9343f50329f72.png",
               "sort_order": 7,
               "category_id": null
+            },
+            {
+              "id": 643,
+              "section_id": 1,
+              "name": "TCP control flags (SYN, ACK, FIN, RST)",
+              "definition": "**Layer 4 (Transport)** — TCP uses flags in the header to manage connections.\n\n**SYN** — starts a connection (three-way handshake).\n**ACK** — acknowledges received data.\n**FIN** — politely requests **termination** of a TCP session (common Network+ trap: FIN ends the connection; RST resets it).\n**RST** — aborts a connection immediately.\n\n**Network+ Tip**: “Which flag terminates a connection?” → **FIN**.",
+              "image_url": "exam-highlight-images/tcp-control-flags-syn-ack-fin-rst.jpeg",
+              "sort_order": 8,
+              "category_id": 158
+            },
+            {
+              "id": 644,
+              "section_id": 1,
+              "name": "Jumbo frames and MTU",
+              "definition": "Standard Ethernet **MTU** is **1500 bytes**. **Jumbo frames** raise the MTU (often **9000 bytes**) to move more payload per frame on storage/backbone links.\n\n**Every hop** (NICs, switches, routers) must support the same jumbo MTU or frames are dropped or fragmented unpredictably.\n\n**Exam angle**: “Enable jumbo frames” → increase **MTU** on devices along the path.",
+              "image_url": "exam-highlight-images/jumbo-frames-and-mtu.jpeg",
+              "sort_order": 9,
+              "category_id": 158
             }
           ]
         },
@@ -122,6 +149,14 @@
               "name": "Functions",
               "summary": "",
               "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 159,
+              "section_id": 2,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -251,6 +286,33 @@
               "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDijC0oJaioLLfk9yWXg7PMeWE69pX-K1nedx-JoT--Hs6cZdkFVvb4hw&s=10",
               "sort_order": 13,
               "category_id": 3
+            },
+            {
+              "id": 645,
+              "section_id": 2,
+              "name": "Hub (Ethernet hub)",
+              "definition": "**Layer 1** device that repeats incoming bits out **all other ports**. All ports share **one collision domain** and **one broadcast domain**.\n\n**Exam**: “Separates collision domains?” → **Not a hub**. “Repeats signal on one port out others?” → **Hub or repeater**.",
+              "image_url": "exam-highlight-images/hub-ethernet-hub.jpeg",
+              "sort_order": 14,
+              "category_id": 159
+            },
+            {
+              "id": 646,
+              "section_id": 2,
+              "name": "Repeater",
+              "definition": "**Layer 1** device that **regenerates** a degraded signal to extend cable distance. Does **not** segment collision or broadcast domains.",
+              "image_url": "exam-highlight-images/repeater.jpeg",
+              "sort_order": 15,
+              "category_id": 159
+            },
+            {
+              "id": 647,
+              "section_id": 2,
+              "name": "Collision vs broadcast domains",
+              "definition": "**Collision domain** — devices whose frames can collide (shared half-duplex media or legacy hubs).\n**Broadcast domain** — devices that receive each other’s broadcasts.\n\n| Device | Collision domains | Broadcast domains |\n|--------|-------------------|--------------------|\n| Hub / repeater | 1 shared | 1 shared |\n| Switch (one VLAN) | 1 per port | 1 for whole switch |\n| Router | N/A at L2 | **1 per routed interface** |\n\n**Exam**: 24-port switch, no VLANs → **24** collision domains (modern full-duplex still cited this way on Dion), **1** broadcast domain.",
+              "image_url": "exam-highlight-images/collision-vs-broadcast-domains.jpeg",
+              "sort_order": 16,
+              "category_id": 159
             }
           ]
         },
@@ -308,6 +370,14 @@
               "name": "Service Models",
               "summary": "",
               "sort_order": 5,
+              "parent_id": null
+            },
+            {
+              "id": 160,
+              "section_id": 3,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -473,6 +543,33 @@
               "image_url": "https://www.investopedia.com/thmb/FmHi2FYg-2nDq1JneTHLWNT6Z1w=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/Software-as-a-service-saas_final-5caef210a00b48f5ac5de4964f72a016.png",
               "sort_order": 17,
               "category_id": 9
+            },
+            {
+              "id": 649,
+              "section_id": 3,
+              "name": "Dedicated cloud interconnect",
+              "definition": "A **private, dedicated** link from your data center to a cloud provider (e.g., AWS Direct Connect, Azure ExpressRoute, GCP Dedicated Interconnect). Lower latency and more predictable bandwidth than riding the public Internet.\n\n**Exam**: “Dedicated private connection to the cloud” → **direct / dedicated interconnect**, not VPN over Internet alone.",
+              "image_url": "exam-highlight-images/dedicated-cloud-interconnect.jpeg",
+              "sort_order": 18,
+              "category_id": 160
+            },
+            {
+              "id": 650,
+              "section_id": 3,
+              "name": "SaaS and sensitive data",
+              "definition": "With **SaaS**, the provider operates the application stack. Customers still must verify **encryption in transit and at rest**, key management, data residency, and contractual controls before placing regulated data in the tenant.\n\n**Exam**: CEO fears SaaS for sensitive data → review **provider security controls and encryption**, not “buy more routers.”",
+              "image_url": "exam-highlight-images/saas-and-sensitive-data.jpeg",
+              "sort_order": 19,
+              "category_id": 160
+            },
+            {
+              "id": 652,
+              "section_id": 3,
+              "name": "Rapid elasticity",
+              "definition": "**Elasticity** — automatically add or remove compute, storage, or network capacity **within minutes** as demand changes. Distinct from long-term **scalability** planning.\n\n**Exam**: “More storage/resources as fast as possible” → **elastic / on-demand scaling**.",
+              "image_url": "exam-highlight-images/rapid-elasticity.jpeg",
+              "sort_order": 21,
+              "category_id": 160
             }
           ]
         },
@@ -506,6 +603,14 @@
               "name": "Traffic Types",
               "summary": "",
               "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 161,
+              "section_id": 4,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -761,6 +866,42 @@
               "image_url": "https://broadcastpix.com/wp-content/uploads/2023/12/Broadcast-Blue.png",
               "sort_order": 27,
               "category_id": 12
+            },
+            {
+              "id": 653,
+              "section_id": 4,
+              "name": "POP3 – Port 110 (TCP)",
+              "definition": "**Post Office Protocol v3** — client **downloads** mail from a server; often deletes mail on server after download. **Port 110 TCP** (legacy cleartext). Prefer **IMAP** or TLS-protected variants in production.",
+              "image_url": "exam-highlight-images/pop3-port-110-tcp.jpeg",
+              "sort_order": 28,
+              "category_id": 161
+            },
+            {
+              "id": 654,
+              "section_id": 4,
+              "name": "IMAP – Port 143 (TCP)",
+              "definition": "**Internet Message Access Protocol** — client **syncs** mail with the server (folders stay on server). **Port 143 TCP**; **993** for IMAPS (TLS).",
+              "image_url": "exam-highlight-images/imap-port-143-tcp.jpeg",
+              "sort_order": 29,
+              "category_id": 161
+            },
+            {
+              "id": 655,
+              "section_id": 4,
+              "name": "SMB legacy port 139",
+              "definition": "**SMB** file sharing: modern Windows uses **TCP 445**. Legacy NetBIOS over TCP uses **139**—still referenced on exams alongside 445.",
+              "image_url": "exam-highlight-images/smb-legacy-port-139.jpeg",
+              "sort_order": 30,
+              "category_id": 161
+            },
+            {
+              "id": 656,
+              "section_id": 4,
+              "name": "IPv6 traffic types (exam)",
+              "definition": "**Unicast** — one source to one destination.\n**Multicast** — one to many subscribers (IPv6 relies heavily on multicast; IPv4 broadcast has no IPv6 equivalent).\n**Anycast** — same address on multiple nodes; routing delivers to the **nearest** instance (common for DNS and CDN).\n\n**Exam**: “Nearest interface with same address” → **anycast**. “Direct host-to-server request” → **unicast**.",
+              "image_url": "exam-highlight-images/ipv6-traffic-types-exam.jpeg",
+              "sort_order": 31,
+              "category_id": 161
             }
           ]
         },
@@ -826,6 +967,14 @@
               "name": "802.11 Standards",
               "summary": "",
               "sort_order": 6,
+              "parent_id": null
+            },
+            {
+              "id": 162,
+              "section_id": 5,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -1099,6 +1248,24 @@
               "image_url": "https://www.cdebyte.com/Uploadfiles/Picture/2023-2-16/20232161145172854.jpg",
               "sort_order": 29,
               "category_id": 125
+            },
+            {
+              "id": 658,
+              "section_id": 5,
+              "name": "Media converter",
+              "definition": "Converts between **physical media types** (e.g., **copper RJ-45 to fiber**, multimode to single-mode, or coax RG-6 to fiber) while forwarding the same Layer 2 protocol.",
+              "image_url": "exam-highlight-images/media-converter.jpeg",
+              "sort_order": 31,
+              "category_id": 162
+            },
+            {
+              "id": 659,
+              "section_id": 5,
+              "name": "10Base-T two-pair wiring",
+              "definition": "Classic **10Base-T** can operate using only **pins 4 and 5** (one pair) on an RJ-45 jack—enough for 10 Mbps but **not** for modern 100/1000 Mbps which need more pairs.",
+              "image_url": "exam-highlight-images/10base-t-two-pair-wiring.jpeg",
+              "sort_order": 32,
+              "category_id": 162
             }
           ]
         },
@@ -1132,6 +1299,14 @@
               "name": "Traffic  Flows",
               "summary": "",
               "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 163,
+              "section_id": 6,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -1243,6 +1418,15 @@
               "image_url": "https://www.baeldung.com/wp-content/uploads/sites/4/2023/12/North-South-and-East-West-1024x823.png",
               "sort_order": 11,
               "category_id": 21
+            },
+            {
+              "id": 665,
+              "section_id": 6,
+              "name": "Datacenter three-tier vs campus",
+              "definition": "Traditional **data center** designs used core / aggregation / access. Modern DCs often use **spine-leaf** instead. Dion may ask which **campus** tier is “in the middle” → **distribution**.",
+              "image_url": "exam-highlight-images/datacenter-three-tier-vs-campus.webp",
+              "sort_order": 14,
+              "category_id": 163
             }
           ]
         },
@@ -1284,6 +1468,14 @@
               "name": "Subnetting, VLSM, and CIDR",
               "summary": "To optimize address space and segment traffic efficiently, networks are divided into smaller subnetworks",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 164,
+              "section_id": 7,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -1431,6 +1623,42 @@
               "image_url": "https://cdn.networkacademy.io/sites/default/files/2023-03/what-is-vlsm.svg",
               "sort_order": 15,
               "category_id": 25
+            },
+            {
+              "id": 666,
+              "section_id": 7,
+              "name": "Loopback address 127.0.0.1",
+              "definition": "**127.0.0.0/8** loopback tests the local **TCP/IP stack** on the device itself—ping **127.0.0.1** to verify the NIC/driver stack without sending traffic on the wire.",
+              "image_url": "exam-highlight-images/loopback-address-127001.jpeg",
+              "sort_order": 16,
+              "category_id": 164
+            },
+            {
+              "id": 667,
+              "section_id": 7,
+              "name": "APIPA 169.254.0.0/16",
+              "definition": "When DHCP fails, Windows/clients self-assign **169.254.x.x** (APIPA). Local subnet only; **not routable** to other networks—symptom of DHCP or scope problems.",
+              "image_url": "exam-highlight-images/apipa-16925400-16.jpeg",
+              "sort_order": 17,
+              "category_id": 164
+            },
+            {
+              "id": 669,
+              "section_id": 7,
+              "name": "Point-to-point /30 subnets",
+              "definition": "Router-to-router links often use a **/30** (4 addresses, 2 usable) — e.g. **77.81.12.14/30** → network **77.81.12.12**, usable **.13** and **.14**, broadcast **.15**.",
+              "image_url": "exam-highlight-images/point-to-point-30-subnets.jpeg",
+              "sort_order": 19,
+              "category_id": 164
+            },
+            {
+              "id": 670,
+              "section_id": 7,
+              "name": "Dion subnetting on the exam",
+              "definition": "Practice tests hit **network ID**, **broadcast**, **host range**, **CIDR sizing**, and **minimum mask for N hosts**. Use the **Chapter 8 CIDR drill** (`#/s/28/lab/cidr`) for the same math patterns.",
+              "image_url": "exam-highlight-images/dion-subnetting-on-the-exam.jpeg",
+              "sort_order": 20,
+              "category_id": 164
             }
           ]
         },
@@ -1488,6 +1716,14 @@
               "name": "IPv6 Addressing",
               "summary": "",
               "sort_order": 5,
+              "parent_id": null
+            },
+            {
+              "id": 165,
+              "section_id": 8,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -1689,6 +1925,51 @@
               "image_url": "https://i.postimg.cc/tC1hL0CK/83f300af-9c39-4e9f-9ee9-2c724aa8fb98.png",
               "sort_order": 21,
               "category_id": 31
+            },
+            {
+              "id": 671,
+              "section_id": 8,
+              "name": "Dynamic network inventory",
+              "definition": "A **dynamic inventory** (often tied to **CMDB / discovery tools**) automatically updates what devices, IPs, and configs exist on the network. Advantage: always-current documentation for troubleshooting and change control.",
+              "image_url": "exam-highlight-images/dynamic-network-inventory.jpeg",
+              "sort_order": 22,
+              "category_id": 165
+            },
+            {
+              "id": 672,
+              "section_id": 8,
+              "name": "Playbooks vs configuration templates",
+              "definition": "**Templates** define **static desired configuration** (golden config files). **Playbooks** (automation runbooks) define **ordered steps** to deploy, remediate, or respond to incidents—may call templates but add logic and triggers.",
+              "image_url": "exam-highlight-images/playbooks-vs-configuration-templates.jpeg",
+              "sort_order": 23,
+              "category_id": 165
+            },
+            {
+              "id": 673,
+              "section_id": 8,
+              "name": "Configuration drift",
+              "definition": "Gradual, unplanned deviation of live device configs from the **approved baseline**—caused by manual hotfixes without documentation. Opposite of IaC/template compliance.",
+              "image_url": "exam-highlight-images/configuration-drift.jpeg",
+              "sort_order": 24,
+              "category_id": 165
+            },
+            {
+              "id": 674,
+              "section_id": 8,
+              "name": "SDN control plane",
+              "definition": "In **SDN**, the **control plane** (central controller) decides **how to route/forward** flows; the **data plane** devices execute forwarding. Exam: “Which layer decides how to route packets?” → **control plane**.",
+              "image_url": "exam-highlight-images/sdn-control-plane.jpeg",
+              "sort_order": 25,
+              "category_id": 165
+            },
+            {
+              "id": 675,
+              "section_id": 8,
+              "name": "SLAAC (IPv6)",
+              "definition": "**Stateless Address Autoconfiguration** — hosts build an IPv6 address from the prefix advertised by the router (RA) without a DHCPv6 lease for the address itself (may still use DHCPv6 for DNS/options).",
+              "image_url": "exam-highlight-images/slaac-ipv6.jpeg",
+              "sort_order": 26,
+              "category_id": 165
             }
           ]
         }
@@ -1748,6 +2029,14 @@
               "name": "Subinterfaces",
               "summary": "",
               "sort_order": 4,
+              "parent_id": null
+            },
+            {
+              "id": 166,
+              "section_id": 9,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -1868,6 +2157,42 @@
               "image_url": "https://supportforums.cisco.com/sites/default/files/legacy/2/1/1/106112-no%20inter.bmp",
               "sort_order": 12,
               "category_id": 36
+            },
+            {
+              "id": 678,
+              "section_id": 9,
+              "name": "Longest prefix match",
+              "definition": "When multiple routes reach the same destination, routers prefer the **most specific (longest prefix)** match.\n\n**Example**: `10.0.0.0/8` and `10.1.0.0/16` → traffic to `10.1.2.3` uses **/16**.",
+              "image_url": "exam-highlight-images/longest-prefix-match.jpeg",
+              "sort_order": 14,
+              "category_id": 166
+            },
+            {
+              "id": 679,
+              "section_id": 9,
+              "name": "Classless vs classful routing",
+              "definition": "**Classless** protocols (RIPv2, OSPF, EIGRP, BGP) advertise **subnet mask** with the prefix.\nLegacy **classful** RIP v1 does not—avoid unless question is historical.\n\n**Exam**: “Classless routing protocol?” → **OSPF, EIGRP, RIPv2, BGP** (not RIPv1).",
+              "image_url": "exam-highlight-images/classless-vs-classful-routing.jpeg",
+              "sort_order": 15,
+              "category_id": 166
+            },
+            {
+              "id": 680,
+              "section_id": 9,
+              "name": "Interior vs exterior routing protocols",
+              "definition": "**IGP** (interior) — within an org: **RIP, OSPF, EIGRP, IS-IS**.\n**EGP/Exterior** — between autonomous systems: **BGP**.\n\n**Exam**: “External routing protocol” → **BGP**.",
+              "image_url": "exam-highlight-images/interior-vs-exterior-routing-protocols.jpeg",
+              "sort_order": 16,
+              "category_id": 166
+            },
+            {
+              "id": 685,
+              "section_id": 9,
+              "name": "WAN routing protocols (branch offices)",
+              "definition": "Sites connected over MPLS/Internet VPNs still need **reachable routes**—often **BGP** (provider), **OSPF/EIGRP** (internal), or static defaults toward the WAN edge.\n\n**Exam**: corporate HQ + many branches → think **scalable dynamic routing** or provider BGP, not manual static-only at scale.",
+              "image_url": "exam-highlight-images/wan-routing-protocols-branch-offices.jpeg",
+              "sort_order": 21,
+              "category_id": 166
             }
           ]
         },
@@ -1909,6 +2234,14 @@
               "name": "Maximum Transmission Unit (MTU) & Jumbo Frames",
               "summary": "",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 167,
+              "section_id": 10,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -2047,6 +2380,51 @@
               "image_url": "https://usabilitygeek.com/wp-content/uploads/2018/05/requirements-gathering-ux-1-lead.jpg",
               "sort_order": 14,
               "category_id": 40
+            },
+            {
+              "id": 686,
+              "section_id": 10,
+              "name": "Gigabit switch port to high-throughput server",
+              "definition": "Server uplinks often need **gigabit (or faster)**, **full duplex**, correct **speed/duplex** match, and sometimes **multiple NICs** or **LACP** for throughput.\n\n**Exam**: large file server → **1 Gbps+ full-duplex** port; verify **autonegotiation** or forced speed on both ends.",
+              "image_url": "exam-highlight-images/gigabit-switch-port-to-high-throughput-server.jpeg",
+              "sort_order": 15,
+              "category_id": 167
+            },
+            {
+              "id": 688,
+              "section_id": 10,
+              "name": "RSTP port roles and states",
+              "definition": "**Root port** — best path to root bridge.\n**Designated port** — forwards on a segment.\n**Alternate port** — backup path to root; **blocked/discarding** until needed.\n\n**Exam**: “Alternate port in RSTP?” → **redundant path blocked until primary fails**.",
+              "image_url": "exam-highlight-images/rstp-port-roles-and-states.jpeg",
+              "sort_order": 17,
+              "category_id": 167
+            },
+            {
+              "id": 693,
+              "section_id": 10,
+              "name": "MDI-X and cable types (legacy switches)",
+              "definition": "**MDI vs MDI-X** — straight-through vs crossover. Modern **auto-MDIX** fixes most mistakes; legacy gear may need the **correct cable type**.\n\n**Exam**: legacy switch link won’t come up after new cable → wrong **straight/crossover** pairing.",
+              "image_url": "exam-highlight-images/mdi-x-and-cable-types-legacy-switches.jpeg",
+              "sort_order": 22,
+              "category_id": 167
+            },
+            {
+              "id": 695,
+              "section_id": 10,
+              "name": "Broadcast-heavy applications on switched LAN",
+              "definition": "Switches flood unknown broadcasts; chatty apps can stress VLANs. Mitigate with **VLAN segmentation**, **storm control**, and proper **L3 boundaries**.\n\n**Exam**: stats broadcast per host → limit broadcast domain / segment traffic.",
+              "image_url": "exam-highlight-images/broadcast-heavy-applications-on-switched-lan.jpeg",
+              "sort_order": 24,
+              "category_id": 167
+            },
+            {
+              "id": 696,
+              "section_id": 10,
+              "name": "Redundant switch links without STP",
+              "definition": "Redundant links without STP → **bridging loop**. With STP/RSTP, one link may show **blocking** while redundant—**expected**.\n\n**Exam**: redundant links, one port blocking → **normal STP behavior**, not bad cable.",
+              "image_url": "exam-highlight-images/redundant-switch-links-without-stp.jpeg",
+              "sort_order": 25,
+              "category_id": 167
             }
           ]
         },
@@ -2104,6 +2482,14 @@
               "name": "Antennas and Access Point Management",
               "summary": "",
               "sort_order": 5,
+              "parent_id": null
+            },
+            {
+              "id": 168,
+              "section_id": 11,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -2314,6 +2700,51 @@
               "image_url": "https://www.speaknetworks.com/wp-content/uploads/2016/06/CiscoAPLightweightAutonomous-1.jpeg",
               "sort_order": 22,
               "category_id": 46
+            },
+            {
+              "id": 700,
+              "section_id": 11,
+              "name": "WEP weakness",
+              "definition": "**WEP** is **broken**—do not use. Easy to crack with captured traffic.\n\n**Exam**: 802.11g AP with WEP + incompatible issues → upgrade to **WPA2/WPA3**; WEP is not acceptable.",
+              "image_url": "exam-highlight-images/wep-weakness.jpeg",
+              "sort_order": 26,
+              "category_id": 168
+            },
+            {
+              "id": 701,
+              "section_id": 11,
+              "name": "MU-MIMO and channel bonding",
+              "definition": "**MU-MIMO** — AP talks to **multiple clients** at once (where supported).\n**Channel bonding** — wider channels (40/80/160 MHz) → **higher throughput** (not “signal strength” or “coverage area”).\n\n**Exam**: “Channel bonding improves?” → **connection speed / throughput**.",
+              "image_url": "exam-highlight-images/mu-mimo-and-channel-bonding.jpeg",
+              "sort_order": 27,
+              "category_id": 168
+            },
+            {
+              "id": 705,
+              "section_id": 11,
+              "name": "NFC / contactless (wireless objective)",
+              "definition": "**NFC** — very short-range (~cm) wireless for **tap-to-pay** and pairing; not Wi‑Fi replacement.\n\n**Exam**: contactless payments on phones → **NFC**, not Bluetooth/Wi‑Fi.",
+              "image_url": "exam-highlight-images/nfc-contactless-wireless-objective.jpeg",
+              "sort_order": 31,
+              "category_id": 168
+            },
+            {
+              "id": 706,
+              "section_id": 11,
+              "name": "Bluetooth / BLE scanning (warehouse)",
+              "definition": "**Bluetooth Low Energy** beacons/scanners for **short-range asset tracking** at loading docks—distinct from Wi‑Fi LAN.\n\n**Exam**: scan packages at warehouse door → **Bluetooth/BLE** readers, not 802.11 alone.",
+              "image_url": "exam-highlight-images/bluetooth-ble-scanning-warehouse.jpeg",
+              "sort_order": 32,
+              "category_id": 168
+            },
+            {
+              "id": 707,
+              "section_id": 11,
+              "name": "Standalone vs controller-based Wi‑Fi",
+              "definition": "**Standalone AP** — simple, small office, no central controller.\n**Controller/Lightweight AP** — enterprise scale, roaming, RF management.\n\n**Exam**: small office, no extra hardware → **standalone / autonomous AP**.",
+              "image_url": "exam-highlight-images/standalone-vs-controller-based-wifi.jpeg",
+              "sort_order": 33,
+              "category_id": 168
             }
           ]
         },
@@ -2379,6 +2810,14 @@
               "name": "Environmental Factors",
               "summary": "",
               "sort_order": 6,
+              "parent_id": null
+            },
+            {
+              "id": 169,
+              "section_id": 12,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -2526,6 +2965,42 @@
               "image_url": "https://kordfire.com/wp-content/uploads/2026/04/fire-suppression-system-for-server-room_featured-1.webp",
               "sort_order": 15,
               "category_id": 53
+            },
+            {
+              "id": 709,
+              "section_id": 12,
+              "name": "Lockable rack / cabinet",
+              "definition": "**Lockable network racks/cabinets** prevent unauthorized physical access to switches, patch panels, and servers.\n\n**Exam**: “Lockable feature for physical security?” → **locking rack or cabinet**.",
+              "image_url": "exam-highlight-images/lockable-rack-cabinet.jpeg",
+              "sort_order": 16,
+              "category_id": 169
+            },
+            {
+              "id": 711,
+              "section_id": 12,
+              "name": "UPS battery replacement (hot vs cold)",
+              "definition": "Replace UPS **batteries** per vendor procedure—often **power down** or use **hot-swappable battery module** if supported. A dead battery = no runtime during outage.\n\n**Exam**: UPS battery dead → **replace battery module**; verify load rating after.",
+              "image_url": "exam-highlight-images/ups-battery-replacement-hot-vs-cold.jpeg",
+              "sort_order": 18,
+              "category_id": 169
+            },
+            {
+              "id": 714,
+              "section_id": 12,
+              "name": "Voltage vs current (electrical basics)",
+              "definition": "**Voltage** — electrical **potential difference** between two points (volts).\n**Current** — flow of charge (amps). Both matter for **PoE budgets** and circuit planning.",
+              "image_url": "exam-highlight-images/voltage-vs-current-electrical-basics.jpeg",
+              "sort_order": 21,
+              "category_id": 169
+            },
+            {
+              "id": 715,
+              "section_id": 12,
+              "name": "Brownouts and UPS",
+              "definition": "**Brownout** — prolonged **low voltage**. Causes gear to reboot or fail. **UPS** provides ride-through; **surge protector** alone does not.\n\n**Exam**: router reboots on low voltage → **UPS** (battery backup), not only surge strip.",
+              "image_url": "exam-highlight-images/brownouts-and-ups.jpeg",
+              "sort_order": 22,
+              "category_id": 169
             }
           ]
         }
@@ -2577,6 +3052,14 @@
               "name": "Configuration Management",
               "summary": "Configuration management maintains the integrity and standardization of network devices, applications, and operating systems.",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 170,
+              "section_id": 13,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -2778,6 +3261,42 @@
               "image_url": "https://cloudtruth.com/wp-content/uploads/2025/06/CT-Blog-Golden-Configs-no-text-1024x512-v1.png",
               "sort_order": 21,
               "category_id": 57
+            },
+            {
+              "id": 718,
+              "section_id": 13,
+              "name": "MOU vs NDA vs SLA vs AUP",
+              "definition": "**MOU** — **non-binding** intent to cooperate (common actions, not legally enforced).\n**NDA** — **legally binding** protection of **confidential / intellectual property**.\n**SLA** — measurable **service levels** (uptime, response time).\n**AUP** — acceptable **employee use** of company systems.\n\n**Exam traps**: MOU = not legally binding; NDA = IP/secrets; VPN policy = **AUP** or security policy.",
+              "image_url": null,
+              "sort_order": 24,
+              "category_id": 170
+            },
+            {
+              "id": 719,
+              "section_id": 13,
+              "name": "Incident response vs disaster recovery vs BCP",
+              "definition": "**IR plan** — malware, breaches, containment/eradication.\n**DR plan** — restore IT after major outage (fire, hurricane).\n**BCP** — keep **business functions** running (people/processes), not only cables.\n\n**Exam**: hurricane HQ → **BCP/DR**; malware outbreak → **IR**; Internet down → **DR/BCP**.",
+              "image_url": null,
+              "sort_order": 25,
+              "category_id": 170
+            },
+            {
+              "id": 723,
+              "section_id": 13,
+              "name": "Penetration test findings",
+              "definition": "Pentest reports list exploitable weaknesses (e.g., **weak segmentation**, default credentials). Remediate per risk, not ignore as “informational only.”",
+              "image_url": null,
+              "sort_order": 29,
+              "category_id": 170
+            },
+            {
+              "id": 726,
+              "section_id": 13,
+              "name": "Troubleshooting half-office outage",
+              "definition": "Partial site failure → check **local switch/power**, **VLAN/subnet**, **routing to print server**, or **single IDF**—not only server reboot.",
+              "image_url": null,
+              "sort_order": 32,
+              "category_id": 170
             }
           ]
         },
@@ -2803,6 +3322,14 @@
               "name": "Monitoring Solutions",
               "summary": "",
               "sort_order": 1,
+              "parent_id": null
+            },
+            {
+              "id": 171,
+              "section_id": 14,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -2995,6 +3522,60 @@
               "image_url": "https://www.dnsstuff.com/wp-content/uploads/2025/05/Configuration-management.png",
               "sort_order": 20,
               "category_id": 59
+            },
+            {
+              "id": 728,
+              "section_id": 14,
+              "name": "Bandwidth vs throughput vs goodput",
+              "definition": "**Bandwidth** — theoretical **capacity** of the link.\n**Throughput** — **actual** data transferred successfully.\n**Goodput** — useful application data (excludes retransmits/headers).\n\n**Exam**: “theoretical maximum” → **bandwidth**; “actual measure transferred” → **throughput**.",
+              "image_url": null,
+              "sort_order": 21,
+              "category_id": 171
+            },
+            {
+              "id": 729,
+              "section_id": 14,
+              "name": "Latency, jitter, and bottlenecks",
+              "definition": "High **latency** or **bufferbloat** makes apps feel slow even if bandwidth looks fine. Look for **congested links**, duplex issues, or oversubscription.",
+              "image_url": null,
+              "sort_order": 22,
+              "category_id": 171
+            },
+            {
+              "id": 730,
+              "section_id": 14,
+              "name": "SNMPv3 security",
+              "definition": "**SNMPv3** adds **authentication + encryption** (user security model). v1/v2c community strings are **cleartext**—not for production.",
+              "image_url": null,
+              "sort_order": 23,
+              "category_id": 171
+            },
+            {
+              "id": 731,
+              "section_id": 14,
+              "name": "Syslog severity levels",
+              "definition": "Common levels: **Emergency, Alert, Critical, Error, Warning, Notice, Informational, Debug**.\n\n**Exam**: **Warning** = concerning but not yet failure; **Debug** = verbose troubleshooting (not routine production logging).",
+              "image_url": null,
+              "sort_order": 24,
+              "category_id": 171
+            },
+            {
+              "id": 732,
+              "section_id": 14,
+              "name": "SIEM / log correlation",
+              "definition": "**SIEM** collects logs from firewalls, servers, switches to **correlate events** (login failures + malware + outbound traffic).",
+              "image_url": null,
+              "sort_order": 25,
+              "category_id": 171
+            },
+            {
+              "id": 734,
+              "section_id": 14,
+              "name": "Digital forensics (e-discovery)",
+              "definition": "Investigations involve **identifying, preserving, recovering, and exchanging** electronic evidence under legal rules—not casual log deletion.",
+              "image_url": null,
+              "sort_order": 27,
+              "category_id": 171
             }
           ]
         },
@@ -3036,6 +3617,14 @@
               "name": "Testing",
               "summary": "Regular testing ensures that disaster recovery plans are practical and that staff know how to respond during a real crisis.",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 172,
+              "section_id": 15,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -3138,6 +3727,69 @@
               "image_url": "https://testsigma.com/blog/wp-content/uploads/validation-testing.png",
               "sort_order": 10,
               "category_id": 63
+            },
+            {
+              "id": 735,
+              "section_id": 15,
+              "name": "BCP — long-term organizational health",
+              "definition": "**Business continuity** focuses on processes, people, and alternate workflows so the company survives disaster—not only restoring VLANs.",
+              "image_url": null,
+              "sort_order": 11,
+              "category_id": 172
+            },
+            {
+              "id": 736,
+              "section_id": 15,
+              "name": "RTO vs RPO",
+              "definition": "**RTO** — max **time** to restore service after outage.\n**RPO** — max **age of data** you can afford to lose (backup frequency).\n\n**Exam**: “maximum acceptable data loss measured in time” → **RPO** (often confused with RTO—read carefully).",
+              "image_url": null,
+              "sort_order": 12,
+              "category_id": 172
+            },
+            {
+              "id": 737,
+              "section_id": 15,
+              "name": "Hot, warm, and cold DR sites",
+              "definition": "**Hot** — fully staffed/equipped; **failover in minutes**.\n**Warm** — hardware present; **hours** to bring online.\n**Cold** — little/no hardware; **days/weeks** to build out.",
+              "image_url": null,
+              "sort_order": 13,
+              "category_id": 172
+            },
+            {
+              "id": 738,
+              "section_id": 15,
+              "name": "Configuration backups for fast replacement",
+              "definition": "Restore switches quickly after fire/flood with **backed-up configs** (and spares) — not manual re-entry from memory.",
+              "image_url": null,
+              "sort_order": 14,
+              "category_id": 172
+            },
+            {
+              "id": 739,
+              "section_id": 15,
+              "name": "Spare hardware and documented builds",
+              "definition": "Keep **same-model spares** or verified substitutes; document **firmware/license** so replacement router from closet still works.",
+              "image_url": null,
+              "sort_order": 15,
+              "category_id": 172
+            },
+            {
+              "id": 740,
+              "section_id": 15,
+              "name": "RAID controller replacement",
+              "definition": "New RAID controller may need **import foreign config** or restore from backup—arrays are not always plug-and-play across brands.",
+              "image_url": null,
+              "sort_order": 16,
+              "category_id": 172
+            },
+            {
+              "id": 741,
+              "section_id": 15,
+              "name": "UPS/generator and site access after disaster",
+              "definition": "DR sites need **power, connectivity, and runbooks** validated by **tests**—not only a contract on paper.",
+              "image_url": null,
+              "sort_order": 17,
+              "category_id": 172
             }
           ]
         },
@@ -3187,6 +3839,14 @@
               "name": "Time Protocols",
               "summary": "",
               "sort_order": 4,
+              "parent_id": null
+            },
+            {
+              "id": 173,
+              "section_id": 16,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -3442,6 +4102,42 @@
               "image_url": "https://ipcisco.com/wp-content/uploads/2023/03/Precision-Time-Protocol-ptp-ipcisco.png",
               "sort_order": 27,
               "category_id": 68
+            },
+            {
+              "id": 747,
+              "section_id": 16,
+              "name": "Split DNS (internal vs external)",
+              "definition": "**Internal DNS** resolves private resources; **external** view for public records. Same FQDN may resolve **different IPs** inside vs outside.",
+              "image_url": null,
+              "sort_order": 33,
+              "category_id": 173
+            },
+            {
+              "id": 750,
+              "section_id": 16,
+              "name": "DHCP snooping (MAC/IP binding attacks)",
+              "definition": "**DHCP snooping** on switches mitigates **rogue DHCP** and **ARP poisoning** that alters MAC–IP bindings.",
+              "image_url": null,
+              "sort_order": 36,
+              "category_id": 173
+            },
+            {
+              "id": 751,
+              "section_id": 16,
+              "name": "NTP clock sync",
+              "definition": "**NTP (UDP 123)** synchronizes clocks for logs, auth, and certificates—critical for correlation.",
+              "image_url": null,
+              "sort_order": 37,
+              "category_id": 173
+            },
+            {
+              "id": 753,
+              "section_id": 16,
+              "name": "High-availability DNS designs",
+              "definition": "**Secondary zones, anycast DNS, or cloud DNS** improve branch resilience—avoid single DNS server for entire org.",
+              "image_url": null,
+              "sort_order": 39,
+              "category_id": 173
             }
           ]
         },
@@ -3483,6 +4179,14 @@
               "name": "In-Band vs. Out-of-Band Management",
               "summary": "",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 174,
+              "section_id": 17,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -3594,6 +4298,24 @@
               "image_url": "https://ipwithease.com/wp-content/uploads/2020/07/IN-BAND-AND-OUT-OF-BAND-DP.jpg",
               "sort_order": 11,
               "category_id": 72
+            },
+            {
+              "id": 754,
+              "section_id": 17,
+              "name": "SSH for remote Linux administration",
+              "definition": "**SSH (TCP 22)** — encrypted CLI for remote servers. **Telnet/VNC without TLS** are unacceptable over the Internet.\n\n**Exam**: remote Linux 50 miles away, VNC not encrypted → use **SSH** (or VPN + encrypted tool).",
+              "image_url": null,
+              "sort_order": 12,
+              "category_id": 174
+            },
+            {
+              "id": 755,
+              "section_id": 17,
+              "name": "NETCONF / RESTCONF / northbound APIs",
+              "definition": "Modern **programmatic management** — apps use **NETCONF/RESTCONF/APIs** (often over HTTPS) to configure devices at scale vs manual CLI only.\n\n**Exam**: “software interacts with devices for configuration” → **northbound API / NETCONF / RESTCONF**.",
+              "image_url": null,
+              "sort_order": 13,
+              "category_id": 174
             }
           ]
         }
@@ -3669,6 +4391,14 @@
               "name": "Network Segmentation Enforcement",
               "summary": "Network segmentation divides networks into logical or physical partitions to improve performance and contain security breaches.",
               "sort_order": 6,
+              "parent_id": null
+            },
+            {
+              "id": 175,
+              "section_id": 18,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -3960,6 +4690,69 @@
               "image_url": "https://www.cynergytech.com/wp-content/uploads/2025/09/BYOD-1080x675.jpg",
               "sort_order": 31,
               "category_id": 79
+            },
+            {
+              "id": 756,
+              "section_id": 18,
+              "name": "IAM (identity and access management)",
+              "definition": "**IAM** systems control **who** users are and **what** they may access (provisioning, groups, SSO hooks).\n\n**Exam**: “control and manage user identities and access” → **IAM**.",
+              "image_url": null,
+              "sort_order": 32,
+              "category_id": 175
+            },
+            {
+              "id": 759,
+              "section_id": 18,
+              "name": "Telnet and insecure remote access",
+              "definition": "**Telnet (TCP 23)** sends credentials in **cleartext** — **never** use. Replace with **SSH** or VPN + encrypted management.",
+              "image_url": null,
+              "sort_order": 35,
+              "category_id": 175
+            },
+            {
+              "id": 761,
+              "section_id": 18,
+              "name": "Network segmentation benefits",
+              "definition": "Segmentation (**VLANs, firewalls, subnets**) limits **blast radius**, contains breaches, and enforces policy between zones (users, servers, guests).\n\n**Exam**: “benefit of segmentation?” → **contain attacks / limit access**.",
+              "image_url": null,
+              "sort_order": 37,
+              "category_id": 175
+            },
+            {
+              "id": 762,
+              "section_id": 18,
+              "name": "BYOD and guest wireless",
+              "definition": "**BYOD/guest** networks use **separate VLAN/SSID** (often captive portal + NAC) so personal devices **do not** join trusted corporate LAN.\n\n**Exam**: personal devices on corp Wi‑Fi → **VLAN/segmentation**, not WPA2 alone.",
+              "image_url": null,
+              "sort_order": 38,
+              "category_id": 175
+            },
+            {
+              "id": 764,
+              "section_id": 18,
+              "name": "Federation / SSO",
+              "definition": "**Federation** trusts an external **IdP** so users sign in once (SAML/OIDC) to reach SaaS/partner apps.\n\n**Exam**: federation model for internal + external services → **SSO / federated identity**.",
+              "image_url": null,
+              "sort_order": 40,
+              "category_id": 175
+            },
+            {
+              "id": 765,
+              "section_id": 18,
+              "name": "Kerberos and stronger internal auth",
+              "definition": "**Kerberos** (tickets, KDC) provides **mutual authentication** for AD domains—stronger than NTLM for internal services when saving money vs per-app passwords.",
+              "image_url": null,
+              "sort_order": 41,
+              "category_id": 175
+            },
+            {
+              "id": 766,
+              "section_id": 18,
+              "name": "Protecting confidential financial data",
+              "definition": "Layer **access controls, encryption, segmentation, DLP, monitoring**, and **least privilege**—not a single appliance slogan.",
+              "image_url": null,
+              "sort_order": 42,
+              "category_id": 175
             }
           ]
         },
@@ -4300,6 +5093,14 @@
               "summary": "",
               "sort_order": 4,
               "parent_id": null
+            },
+            {
+              "id": 177,
+              "section_id": 20,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
+              "parent_id": null
             }
           ],
           "terms": [
@@ -4401,6 +5202,69 @@
               "image_url": "https://blog.greencloudvps.com/wp-content/uploads/2025/04/screened-subnet-1.jpg",
               "sort_order": 10,
               "category_id": 94
+            },
+            {
+              "id": 779,
+              "section_id": 20,
+              "name": "IoT / signage on public IP",
+              "definition": "Marketing devices with **public IP** belong in **DMZ** or behind firewall with **strict ACLs**—not flat internal network.",
+              "image_url": null,
+              "sort_order": 13,
+              "category_id": 177
+            },
+            {
+              "id": 780,
+              "section_id": 20,
+              "name": "FTP and firewall (active vs passive)",
+              "definition": "**FTP** needs **data channel** ports; firewalls must allow **stateful inspection / ALG** or configured **passive** port range.\n\n**Exam**: secure Internet FTP → understand **active/passive FTP** through firewall.",
+              "image_url": null,
+              "sort_order": 14,
+              "category_id": 177
+            },
+            {
+              "id": 781,
+              "section_id": 20,
+              "name": "Separation of duties",
+              "definition": "**Bob orders, Kirsten receives** inventory → **separation of duties** prevents fraud/theft.",
+              "image_url": null,
+              "sort_order": 15,
+              "category_id": 177
+            },
+            {
+              "id": 782,
+              "section_id": 20,
+              "name": "RFID badge access",
+              "definition": "**RFID badges** are **physical access** control (door locks), not network AAA, though they are often integrated with building security.",
+              "image_url": null,
+              "sort_order": 16,
+              "category_id": 177
+            },
+            {
+              "id": 783,
+              "section_id": 20,
+              "name": "Mantrap",
+              "definition": "**Mantrap** — two-door airlock so **only one person** enters/leaves secure areas at a time.",
+              "image_url": null,
+              "sort_order": 17,
+              "category_id": 177
+            },
+            {
+              "id": 785,
+              "section_id": 20,
+              "name": "NAC quarantine VLAN",
+              "definition": "Infected endpoint from **NAC** → **quarantine/remediation VLAN** with limited access until patched.",
+              "image_url": null,
+              "sort_order": 19,
+              "category_id": 177
+            },
+            {
+              "id": 788,
+              "section_id": 20,
+              "name": "Wireless MFA / EAP",
+              "definition": "Add **802.1X / EAP** with **RADIUS** and **MFA** for stronger wireless auth beyond PSK.",
+              "image_url": null,
+              "sort_order": 22,
+              "category_id": 177
             }
           ]
         }
@@ -4476,6 +5340,14 @@
               "name": "Document Findings, Actions, Outcomes, and Lessons Learned",
               "summary": "",
               "sort_order": 6,
+              "parent_id": null
+            },
+            {
+              "id": 178,
+              "section_id": 21,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -4641,6 +5513,33 @@
               "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTV0-r8NqiX8VzcIAU2J1g-1Hyrpchw3zfOdvc4qstAmKIJv3zZFXgdEBhb&s=10",
               "sort_order": 17,
               "category_id": 101
+            },
+            {
+              "id": 789,
+              "section_id": 21,
+              "name": "When to use the troubleshooting methodology",
+              "definition": "Use the **CompTIA/network troubleshooting methodology** for **any** network issue—large or small—not only major outages.\n\n**Exam**: “When should methodology be employed?” → **whenever troubleshooting network issues**.",
+              "image_url": null,
+              "sort_order": 18,
+              "category_id": 178
+            },
+            {
+              "id": 793,
+              "section_id": 21,
+              "name": "Wide-scale outage — core switch",
+              "definition": "After gather/identify, suspect **hardware failure, loop, or uplink** on **core/distribution**—verify power, logs, and redundant paths.",
+              "image_url": null,
+              "sort_order": 22,
+              "category_id": 178
+            },
+            {
+              "id": 794,
+              "section_id": 21,
+              "name": "Slow Internet after internal changes",
+              "definition": "May be **WAN uplink saturation**, **DNS**, **proxy**, or **mis-routed default**—don’t assume ISP only; check internal path.",
+              "image_url": null,
+              "sort_order": 23,
+              "category_id": 178
             }
           ]
         },
@@ -4730,6 +5629,14 @@
               "name": "Hardware Issues",
               "summary": "",
               "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 179,
+              "section_id": 22,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -4904,6 +5811,69 @@
               "image_url": "https://gablmedia.com/wp-content/uploads/2023/05/POE-power-budget-planning-1.jpeg",
               "sort_order": 18,
               "category_id": 113
+            },
+            {
+              "id": 795,
+              "section_id": 22,
+              "name": "Wrong cable type (non-networking)",
+              "definition": "Telephone/alarm cable or **CAT3** is **not** suitable for Ethernet—use **Cat5e/Cat6** (or better) with correct pinout.",
+              "image_url": null,
+              "sort_order": 19,
+              "category_id": 179
+            },
+            {
+              "id": 801,
+              "section_id": 22,
+              "name": "Fiber troubleshooting — light and polarity",
+              "definition": "No link: verify **TX/RX**, **clean connectors**, correct **mode**, and **LED/ laser** on optics; use **visual fault locator** or **light meter**.",
+              "image_url": null,
+              "sort_order": 25,
+              "category_id": 179
+            },
+            {
+              "id": 802,
+              "section_id": 22,
+              "name": "OTDR and light meter",
+              "definition": "**OTDR** locates **breaks/distance** on fiber; **light meter** checks **attenuation** (too much loss = dirty connectors or long run).",
+              "image_url": null,
+              "sort_order": 26,
+              "category_id": 179
+            },
+            {
+              "id": 804,
+              "section_id": 22,
+              "name": "PoE camera deployment",
+              "definition": "Many **PoE cameras** need **PoE budget** on switch (**show power**), correct **802.3af/at/bt** class, and **VLAN** reachability.",
+              "image_url": null,
+              "sort_order": 28,
+              "category_id": 179
+            },
+            {
+              "id": 805,
+              "section_id": 22,
+              "name": "IDF vertical cabling",
+              "definition": "Runs between **IDFs/floors** must meet **plenum rating**, length, and **backbone** type (fiber often preferred between floors).",
+              "image_url": null,
+              "sort_order": 29,
+              "category_id": 179
+            },
+            {
+              "id": 806,
+              "section_id": 22,
+              "name": "Disabled switch port still an issue",
+              "definition": "Before repurposing ports, verify **STP**, **BPDU guard**, and **shutdown** state—document moves on patch panels.",
+              "image_url": null,
+              "sort_order": 30,
+              "category_id": 179
+            },
+            {
+              "id": 807,
+              "section_id": 22,
+              "name": "Unstable fiber — dirty connectors",
+              "definition": "Intermittent fiber → **clean/reseat** connectors; high **light loss** on meter points to contamination or bend radius.",
+              "image_url": null,
+              "sort_order": 31,
+              "category_id": 179
             }
           ]
         },
@@ -4961,6 +5931,14 @@
               "name": "Incorrect Default Gateway, IP Address, & Subnet Mask",
               "summary": "",
               "sort_order": 3,
+              "parent_id": null
+            },
+            {
+              "id": 180,
+              "section_id": 23,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -5081,6 +6059,15 @@
               "image_url": "https://www.bigstarcopywriting.com/wp-content/uploads/2024/05/5-1024x658.jpg",
               "sort_order": 12,
               "category_id": 119
+            },
+            {
+              "id": 809,
+              "section_id": 23,
+              "name": "DNS and web access",
+              "definition": "Connected but **no web** → test **DNS resolution** (`nslookup`), proxy, and firewall; ping IP vs name.",
+              "image_url": null,
+              "sort_order": 14,
+              "category_id": 180
             }
           ]
         },
@@ -5106,6 +6093,14 @@
               "name": "Wireless Performance & Troubleshooting",
               "summary": "",
               "sort_order": 1,
+              "parent_id": null
+            },
+            {
+              "id": 181,
+              "section_id": 24,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -5208,6 +6203,42 @@
               "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL__qsy0kSEDSnYGUwvFg4Huj61B-UHXPCyczMvZcOTNVGUdCSXb_KFx0&s=10",
               "sort_order": 10,
               "category_id": 121
+            },
+            {
+              "id": 814,
+              "section_id": 24,
+              "name": "Wireless after AP replacement",
+              "definition": "New AP may use **different channel, power, or SSID/security**—compare **coverage**, **co-channel interference**, and **WPA2/WPA3** settings.",
+              "image_url": null,
+              "sort_order": 11,
+              "category_id": 181
+            },
+            {
+              "id": 816,
+              "section_id": 24,
+              "name": "OSPF congested WAN link",
+              "definition": "**OSPF cost** rises on slow/congested links; traffic may take suboptimal path—address **bandwidth** or **QoS** on WAN.",
+              "image_url": null,
+              "sort_order": 13,
+              "category_id": 181
+            },
+            {
+              "id": 819,
+              "section_id": 24,
+              "name": "WPA/WPA2 mismatch",
+              "definition": "Client configured **WPA2** but AP **WPA3-only** (or wrong PSK) → auth failures; align **security mode** and cipher.",
+              "image_url": null,
+              "sort_order": 16,
+              "category_id": 181
+            },
+            {
+              "id": 821,
+              "section_id": 24,
+              "name": "Department video slowness",
+              "definition": "After hardware ruled out → **QoS**, **switch uplink saturation**, or **multicast** flooding during conferences.",
+              "image_url": null,
+              "sort_order": 18,
+              "category_id": 181
             }
           ]
         },
@@ -5241,6 +6272,14 @@
               "name": "Basic Networking Device Commands",
               "summary": "",
               "sort_order": 2,
+              "parent_id": null
+            },
+            {
+              "id": 182,
+              "section_id": 25,
+              "name": "Dion practice exam highlights",
+              "summary": "Topics Dion practice tests ask that are easy to miss in the main notes.",
+              "sort_order": 99,
               "parent_id": null
             }
           ],
@@ -5451,6 +6490,69 @@
               "image_url": "https://images.squarespace-cdn.com/content/v1/5d38a6a24af5650001b6f7bb/ee6ebd96-39fe-4771-b0fb-95520de36597/show-power-inline-9210axi-30watt.PNG",
               "sort_order": 22,
               "category_id": 124
+            },
+            {
+              "id": 824,
+              "section_id": 25,
+              "name": "show ip protocols / routing protocol",
+              "definition": "`show ip protocols` — see if **OSPF/EIGRP** is running on an interface.",
+              "image_url": null,
+              "sort_order": 24,
+              "category_id": 182
+            },
+            {
+              "id": 828,
+              "section_id": 25,
+              "name": "ipconfig / release / renew",
+              "definition": "Windows **duplicate IP** → `ipconfig /release` and `/renew`; check DHCP scope.",
+              "image_url": null,
+              "sort_order": 28,
+              "category_id": 182
+            },
+            {
+              "id": 830,
+              "section_id": 25,
+              "name": "pathping / mtr",
+              "definition": "**pathping** combines **ping + traceroute** for loss per hop.",
+              "image_url": null,
+              "sort_order": 30,
+              "category_id": 182
+            },
+            {
+              "id": 838,
+              "section_id": 25,
+              "name": "Crimping tool (Cat 7)",
+              "definition": "**RJ-45 crimper** and correct **termination** for solid/stranded when making patch cables.",
+              "image_url": null,
+              "sort_order": 38,
+              "category_id": 182
+            },
+            {
+              "id": 839,
+              "section_id": 25,
+              "name": "T1 / WAN CSU/DSU",
+              "definition": "T1 issues → check **CSU/DSU**, **clocking**, cabling, and **provider loopback** tests.",
+              "image_url": null,
+              "sort_order": 39,
+              "category_id": 182
+            },
+            {
+              "id": 840,
+              "section_id": 25,
+              "name": "Linux quick checks",
+              "definition": "**`ip a`** / **`ip link`** — interface up/down and addresses on Ubuntu workstations.",
+              "image_url": null,
+              "sort_order": 40,
+              "category_id": 182
+            },
+            {
+              "id": 842,
+              "section_id": 25,
+              "name": "Cable test result interpretation",
+              "definition": "Failed pair on **fluke/certifier** report → re-terminate; **open/short/split pair** clues.",
+              "image_url": null,
+              "sort_order": 42,
+              "category_id": 182
             }
           ]
         }
