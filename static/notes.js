@@ -3267,7 +3267,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "MOU vs NDA vs SLA vs AUP",
               "definition": "**MOU** — **non-binding** intent to cooperate (common actions, not legally enforced).\n**NDA** — **legally binding** protection of **confidential / intellectual property**.\n**SLA** — measurable **service levels** (uptime, response time).\n**AUP** — acceptable **employee use** of company systems.\n\n**Exam traps**: MOU = not legally binding; NDA = IP/secrets; VPN policy = **AUP** or security policy.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/mou-vs-nda-vs-sla-vs-aup.jpeg",
               "sort_order": 24,
               "category_id": 170
             },
@@ -3276,7 +3276,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "Incident response vs disaster recovery vs BCP",
               "definition": "**IR plan** — malware, breaches, containment/eradication.\n**DR plan** — restore IT after major outage (fire, hurricane).\n**BCP** — keep **business functions** running (people/processes), not only cables.\n\n**Exam**: hurricane HQ → **BCP/DR**; malware outbreak → **IR**; Internet down → **DR/BCP**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/incident-response-vs-disaster-recovery-vs-bcp.jpeg",
               "sort_order": 25,
               "category_id": 170
             },
@@ -3285,7 +3285,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "Penetration test findings",
               "definition": "Pentest reports list exploitable weaknesses (e.g., **weak segmentation**, default credentials). Remediate per risk, not ignore as “informational only.”",
-              "image_url": null,
+              "image_url": "exam-highlight-images/penetration-test-findings.jpeg",
               "sort_order": 29,
               "category_id": 170
             },
@@ -3294,7 +3294,7 @@ window.NETWORK_PLUS = {
               "section_id": 13,
               "name": "Troubleshooting half-office outage",
               "definition": "Partial site failure → check **local switch/power**, **VLAN/subnet**, **routing to print server**, or **single IDF**—not only server reboot.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/troubleshooting-half-office-outage.jpeg",
               "sort_order": 32,
               "category_id": 170
             }
@@ -3528,7 +3528,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "Bandwidth vs throughput vs goodput",
               "definition": "**Bandwidth** — theoretical **capacity** of the link.\n**Throughput** — **actual** data transferred successfully.\n**Goodput** — useful application data (excludes retransmits/headers).\n\n**Exam**: “theoretical maximum” → **bandwidth**; “actual measure transferred” → **throughput**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/bandwidth-vs-throughput-vs-goodput.jpeg",
               "sort_order": 21,
               "category_id": 171
             },
@@ -3537,7 +3537,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "Latency, jitter, and bottlenecks",
               "definition": "High **latency** or **bufferbloat** makes apps feel slow even if bandwidth looks fine. Look for **congested links**, duplex issues, or oversubscription.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/latency-jitter-and-bottlenecks.jpeg",
               "sort_order": 22,
               "category_id": 171
             },
@@ -3546,7 +3546,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "SNMPv3 security",
               "definition": "**SNMPv3** adds **authentication + encryption** (user security model). v1/v2c community strings are **cleartext**—not for production.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/snmpv3-security.jpeg",
               "sort_order": 23,
               "category_id": 171
             },
@@ -3555,7 +3555,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "Syslog severity levels",
               "definition": "Common levels: **Emergency, Alert, Critical, Error, Warning, Notice, Informational, Debug**.\n\n**Exam**: **Warning** = concerning but not yet failure; **Debug** = verbose troubleshooting (not routine production logging).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/syslog-severity-levels.jpeg",
               "sort_order": 24,
               "category_id": 171
             },
@@ -3564,7 +3564,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "SIEM / log correlation",
               "definition": "**SIEM** collects logs from firewalls, servers, switches to **correlate events** (login failures + malware + outbound traffic).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/siem-log-correlation.jpeg",
               "sort_order": 25,
               "category_id": 171
             },
@@ -3573,7 +3573,7 @@ window.NETWORK_PLUS = {
               "section_id": 14,
               "name": "Digital forensics (e-discovery)",
               "definition": "Investigations involve **identifying, preserving, recovering, and exchanging** electronic evidence under legal rules—not casual log deletion.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/digital-forensics-e-discovery.jpeg",
               "sort_order": 27,
               "category_id": 171
             }
@@ -3733,7 +3733,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "BCP — long-term organizational health",
               "definition": "**Business continuity** focuses on processes, people, and alternate workflows so the company survives disaster—not only restoring VLANs.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/bcp-long-term-organizational-health.jpeg",
               "sort_order": 11,
               "category_id": 172
             },
@@ -3742,7 +3742,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "RTO vs RPO",
               "definition": "**RTO** — max **time** to restore service after outage.\n**RPO** — max **age of data** you can afford to lose (backup frequency).\n\n**Exam**: “maximum acceptable data loss measured in time” → **RPO** (often confused with RTO—read carefully).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/rto-vs-rpo.jpeg",
               "sort_order": 12,
               "category_id": 172
             },
@@ -3751,7 +3751,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "Hot, warm, and cold DR sites",
               "definition": "**Hot** — fully staffed/equipped; **failover in minutes**.\n**Warm** — hardware present; **hours** to bring online.\n**Cold** — little/no hardware; **days/weeks** to build out.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/hot-warm-and-cold-dr-sites.jpeg",
               "sort_order": 13,
               "category_id": 172
             },
@@ -3760,7 +3760,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "Configuration backups for fast replacement",
               "definition": "Restore switches quickly after fire/flood with **backed-up configs** (and spares) — not manual re-entry from memory.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/configuration-backups-for-fast-replacement.jpeg",
               "sort_order": 14,
               "category_id": 172
             },
@@ -3769,7 +3769,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "Spare hardware and documented builds",
               "definition": "Keep **same-model spares** or verified substitutes; document **firmware/license** so replacement router from closet still works.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/spare-hardware-and-documented-builds.webp",
               "sort_order": 15,
               "category_id": 172
             },
@@ -3778,7 +3778,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "RAID controller replacement",
               "definition": "New RAID controller may need **import foreign config** or restore from backup—arrays are not always plug-and-play across brands.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/raid-controller-replacement.jpeg",
               "sort_order": 16,
               "category_id": 172
             },
@@ -3787,7 +3787,7 @@ window.NETWORK_PLUS = {
               "section_id": 15,
               "name": "UPS/generator and site access after disaster",
               "definition": "DR sites need **power, connectivity, and runbooks** validated by **tests**—not only a contract on paper.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ups-generator-and-site-access-after-disaster.jpeg",
               "sort_order": 17,
               "category_id": 172
             }
@@ -4108,7 +4108,7 @@ window.NETWORK_PLUS = {
               "section_id": 16,
               "name": "Split DNS (internal vs external)",
               "definition": "**Internal DNS** resolves private resources; **external** view for public records. Same FQDN may resolve **different IPs** inside vs outside.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/split-dns-internal-vs-external.jpeg",
               "sort_order": 33,
               "category_id": 173
             },
@@ -4117,7 +4117,7 @@ window.NETWORK_PLUS = {
               "section_id": 16,
               "name": "DHCP snooping (MAC/IP binding attacks)",
               "definition": "**DHCP snooping** on switches mitigates **rogue DHCP** and **ARP poisoning** that alters MAC–IP bindings.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/dhcp-snooping-mac-ip-binding-attacks.jpeg",
               "sort_order": 36,
               "category_id": 173
             },
@@ -4126,7 +4126,7 @@ window.NETWORK_PLUS = {
               "section_id": 16,
               "name": "NTP clock sync",
               "definition": "**NTP (UDP 123)** synchronizes clocks for logs, auth, and certificates—critical for correlation.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ntp-clock-sync.jpeg",
               "sort_order": 37,
               "category_id": 173
             },
@@ -4135,7 +4135,7 @@ window.NETWORK_PLUS = {
               "section_id": 16,
               "name": "High-availability DNS designs",
               "definition": "**Secondary zones, anycast DNS, or cloud DNS** improve branch resilience—avoid single DNS server for entire org.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/high-availability-dns-designs.jpeg",
               "sort_order": 39,
               "category_id": 173
             }
@@ -4304,7 +4304,7 @@ window.NETWORK_PLUS = {
               "section_id": 17,
               "name": "SSH for remote Linux administration",
               "definition": "**SSH (TCP 22)** — encrypted CLI for remote servers. **Telnet/VNC without TLS** are unacceptable over the Internet.\n\n**Exam**: remote Linux 50 miles away, VNC not encrypted → use **SSH** (or VPN + encrypted tool).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ssh-for-remote-linux-administration.jpeg",
               "sort_order": 12,
               "category_id": 174
             },
@@ -4313,7 +4313,7 @@ window.NETWORK_PLUS = {
               "section_id": 17,
               "name": "NETCONF / RESTCONF / northbound APIs",
               "definition": "Modern **programmatic management** — apps use **NETCONF/RESTCONF/APIs** (often over HTTPS) to configure devices at scale vs manual CLI only.\n\n**Exam**: “software interacts with devices for configuration” → **northbound API / NETCONF / RESTCONF**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/netconf-restconf-northbound-apis.jpeg",
               "sort_order": 13,
               "category_id": 174
             }
@@ -4696,7 +4696,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "IAM (identity and access management)",
               "definition": "**IAM** systems control **who** users are and **what** they may access (provisioning, groups, SSO hooks).\n\n**Exam**: “control and manage user identities and access” → **IAM**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/iam-identity-and-access-management.jpeg",
               "sort_order": 32,
               "category_id": 175
             },
@@ -4705,7 +4705,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "Telnet and insecure remote access",
               "definition": "**Telnet (TCP 23)** sends credentials in **cleartext** — **never** use. Replace with **SSH** or VPN + encrypted management.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/telnet-and-insecure-remote-access.jpeg",
               "sort_order": 35,
               "category_id": 175
             },
@@ -4714,7 +4714,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "Network segmentation benefits",
               "definition": "Segmentation (**VLANs, firewalls, subnets**) limits **blast radius**, contains breaches, and enforces policy between zones (users, servers, guests).\n\n**Exam**: “benefit of segmentation?” → **contain attacks / limit access**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/network-segmentation-benefits.jpeg",
               "sort_order": 37,
               "category_id": 175
             },
@@ -4723,7 +4723,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "BYOD and guest wireless",
               "definition": "**BYOD/guest** networks use **separate VLAN/SSID** (often captive portal + NAC) so personal devices **do not** join trusted corporate LAN.\n\n**Exam**: personal devices on corp Wi‑Fi → **VLAN/segmentation**, not WPA2 alone.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/byod-and-guest-wireless.jpeg",
               "sort_order": 38,
               "category_id": 175
             },
@@ -4732,7 +4732,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "Federation / SSO",
               "definition": "**Federation** trusts an external **IdP** so users sign in once (SAML/OIDC) to reach SaaS/partner apps.\n\n**Exam**: federation model for internal + external services → **SSO / federated identity**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/federation-sso.jpeg",
               "sort_order": 40,
               "category_id": 175
             },
@@ -4741,7 +4741,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "Kerberos and stronger internal auth",
               "definition": "**Kerberos** (tickets, KDC) provides **mutual authentication** for AD domains—stronger than NTLM for internal services when saving money vs per-app passwords.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/kerberos-and-stronger-internal-auth.jpeg",
               "sort_order": 41,
               "category_id": 175
             },
@@ -4750,7 +4750,7 @@ window.NETWORK_PLUS = {
               "section_id": 18,
               "name": "Protecting confidential financial data",
               "definition": "Layer **access controls, encryption, segmentation, DLP, monitoring**, and **least privilege**—not a single appliance slogan.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/protecting-confidential-financial-data.jpeg",
               "sort_order": 42,
               "category_id": 175
             }
@@ -5208,7 +5208,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "IoT / signage on public IP",
               "definition": "Marketing devices with **public IP** belong in **DMZ** or behind firewall with **strict ACLs**—not flat internal network.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/iot-signage-on-public-ip.jpeg",
               "sort_order": 13,
               "category_id": 177
             },
@@ -5217,7 +5217,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "FTP and firewall (active vs passive)",
               "definition": "**FTP** needs **data channel** ports; firewalls must allow **stateful inspection / ALG** or configured **passive** port range.\n\n**Exam**: secure Internet FTP → understand **active/passive FTP** through firewall.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ftp-and-firewall-active-vs-passive.jpeg",
               "sort_order": 14,
               "category_id": 177
             },
@@ -5226,7 +5226,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "Separation of duties",
               "definition": "**Bob orders, Kirsten receives** inventory → **separation of duties** prevents fraud/theft.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/separation-of-duties.jpeg",
               "sort_order": 15,
               "category_id": 177
             },
@@ -5235,7 +5235,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "RFID badge access",
               "definition": "**RFID badges** are **physical access** control (door locks), not network AAA, though they are often integrated with building security.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/rfid-badge-access.jpeg",
               "sort_order": 16,
               "category_id": 177
             },
@@ -5244,7 +5244,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "Mantrap",
               "definition": "**Mantrap** — two-door airlock so **only one person** enters/leaves secure areas at a time.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/mantrap.jpeg",
               "sort_order": 17,
               "category_id": 177
             },
@@ -5253,7 +5253,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "NAC quarantine VLAN",
               "definition": "Infected endpoint from **NAC** → **quarantine/remediation VLAN** with limited access until patched.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/nac-quarantine-vlan.jpeg",
               "sort_order": 19,
               "category_id": 177
             },
@@ -5262,7 +5262,7 @@ window.NETWORK_PLUS = {
               "section_id": 20,
               "name": "Wireless MFA / EAP",
               "definition": "Add **802.1X / EAP** with **RADIUS** and **MFA** for stronger wireless auth beyond PSK.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/wireless-mfa-eap.jpeg",
               "sort_order": 22,
               "category_id": 177
             }

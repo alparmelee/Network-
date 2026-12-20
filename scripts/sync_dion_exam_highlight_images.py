@@ -23,6 +23,8 @@ SOURCE_OVERRIDE_BY_TERM_ID = {
     661: "Multimode vs single-mode fiber",
     662: "Plenum-rated cable",
     663: "SFP  SFP+ form factors",
+    741: "UPSgenerator and site access after disaster",
+    750: "DHCP snooping (MACIP binding attacks)",
 }
 
 
