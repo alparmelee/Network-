@@ -5519,7 +5519,7 @@ window.NETWORK_PLUS = {
               "section_id": 21,
               "name": "When to use the troubleshooting methodology",
               "definition": "Use the **CompTIA/network troubleshooting methodology** for **any** network issue—large or small—not only major outages.\n\n**Exam**: “When should methodology be employed?” → **whenever troubleshooting network issues**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/when-to-use-the-troubleshooting-methodology.jpeg",
               "sort_order": 18,
               "category_id": 178
             },
@@ -5528,7 +5528,7 @@ window.NETWORK_PLUS = {
               "section_id": 21,
               "name": "Wide-scale outage — core switch",
               "definition": "After gather/identify, suspect **hardware failure, loop, or uplink** on **core/distribution**—verify power, logs, and redundant paths.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/wide-scale-outage-core-switch.jpeg",
               "sort_order": 22,
               "category_id": 178
             },
@@ -5537,7 +5537,7 @@ window.NETWORK_PLUS = {
               "section_id": 21,
               "name": "Slow Internet after internal changes",
               "definition": "May be **WAN uplink saturation**, **DNS**, **proxy**, or **mis-routed default**—don’t assume ISP only; check internal path.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/slow-internet-after-internal-changes.jpeg",
               "sort_order": 23,
               "category_id": 178
             }
@@ -5817,7 +5817,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "Wrong cable type (non-networking)",
               "definition": "Telephone/alarm cable or **CAT3** is **not** suitable for Ethernet—use **Cat5e/Cat6** (or better) with correct pinout.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/wrong-cable-type-non-networking.jpeg",
               "sort_order": 19,
               "category_id": 179
             },
@@ -5826,7 +5826,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "Fiber troubleshooting — light and polarity",
               "definition": "No link: verify **TX/RX**, **clean connectors**, correct **mode**, and **LED/ laser** on optics; use **visual fault locator** or **light meter**.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/fiber-troubleshooting-light-and-polarity.jpeg",
               "sort_order": 25,
               "category_id": 179
             },
@@ -5835,7 +5835,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "OTDR and light meter",
               "definition": "**OTDR** locates **breaks/distance** on fiber; **light meter** checks **attenuation** (too much loss = dirty connectors or long run).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/otdr-and-light-meter.jpeg",
               "sort_order": 26,
               "category_id": 179
             },
@@ -5844,7 +5844,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "PoE camera deployment",
               "definition": "Many **PoE cameras** need **PoE budget** on switch (**show power**), correct **802.3af/at/bt** class, and **VLAN** reachability.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/poe-camera-deployment.jpeg",
               "sort_order": 28,
               "category_id": 179
             },
@@ -5853,7 +5853,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "IDF vertical cabling",
               "definition": "Runs between **IDFs/floors** must meet **plenum rating**, length, and **backbone** type (fiber often preferred between floors).",
-              "image_url": null,
+              "image_url": "exam-highlight-images/idf-vertical-cabling.jpeg",
               "sort_order": 29,
               "category_id": 179
             },
@@ -5862,7 +5862,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "Disabled switch port still an issue",
               "definition": "Before repurposing ports, verify **STP**, **BPDU guard**, and **shutdown** state—document moves on patch panels.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/disabled-switch-port-still-an-issue.jpeg",
               "sort_order": 30,
               "category_id": 179
             },
@@ -5871,7 +5871,7 @@ window.NETWORK_PLUS = {
               "section_id": 22,
               "name": "Unstable fiber — dirty connectors",
               "definition": "Intermittent fiber → **clean/reseat** connectors; high **light loss** on meter points to contamination or bend radius.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/unstable-fiber-dirty-connectors.jpeg",
               "sort_order": 31,
               "category_id": 179
             }
@@ -6065,7 +6065,7 @@ window.NETWORK_PLUS = {
               "section_id": 23,
               "name": "DNS and web access",
               "definition": "Connected but **no web** → test **DNS resolution** (`nslookup`), proxy, and firewall; ping IP vs name.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/dns-and-web-access.jpeg",
               "sort_order": 14,
               "category_id": 180
             }
@@ -6209,7 +6209,7 @@ window.NETWORK_PLUS = {
               "section_id": 24,
               "name": "Wireless after AP replacement",
               "definition": "New AP may use **different channel, power, or SSID/security**—compare **coverage**, **co-channel interference**, and **WPA2/WPA3** settings.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/wireless-after-ap-replacement.jpeg",
               "sort_order": 11,
               "category_id": 181
             },
@@ -6218,7 +6218,7 @@ window.NETWORK_PLUS = {
               "section_id": 24,
               "name": "OSPF congested WAN link",
               "definition": "**OSPF cost** rises on slow/congested links; traffic may take suboptimal path—address **bandwidth** or **QoS** on WAN.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ospf-congested-wan-link.jpeg",
               "sort_order": 13,
               "category_id": 181
             },
@@ -6227,7 +6227,7 @@ window.NETWORK_PLUS = {
               "section_id": 24,
               "name": "WPA/WPA2 mismatch",
               "definition": "Client configured **WPA2** but AP **WPA3-only** (or wrong PSK) → auth failures; align **security mode** and cipher.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/wpa-wpa2-mismatch.jpeg",
               "sort_order": 16,
               "category_id": 181
             },
@@ -6236,7 +6236,7 @@ window.NETWORK_PLUS = {
               "section_id": 24,
               "name": "Department video slowness",
               "definition": "After hardware ruled out → **QoS**, **switch uplink saturation**, or **multicast** flooding during conferences.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/department-video-slowness.jpeg",
               "sort_order": 18,
               "category_id": 181
             }
@@ -6496,7 +6496,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "show ip protocols / routing protocol",
               "definition": "`show ip protocols` — see if **OSPF/EIGRP** is running on an interface.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/show-ip-protocols-routing-protocol.jpeg",
               "sort_order": 24,
               "category_id": 182
             },
@@ -6505,7 +6505,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "ipconfig / release / renew",
               "definition": "Windows **duplicate IP** → `ipconfig /release` and `/renew`; check DHCP scope.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/ipconfig-release-renew.jpeg",
               "sort_order": 28,
               "category_id": 182
             },
@@ -6514,7 +6514,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "pathping / mtr",
               "definition": "**pathping** combines **ping + traceroute** for loss per hop.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/pathping-mtr.jpeg",
               "sort_order": 30,
               "category_id": 182
             },
@@ -6523,7 +6523,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Crimping tool (Cat 7)",
               "definition": "**RJ-45 crimper** and correct **termination** for solid/stranded when making patch cables.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/crimping-tool-cat-7.jpeg",
               "sort_order": 38,
               "category_id": 182
             },
@@ -6532,7 +6532,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "T1 / WAN CSU/DSU",
               "definition": "T1 issues → check **CSU/DSU**, **clocking**, cabling, and **provider loopback** tests.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/t1-wan-csu-dsu.jpeg",
               "sort_order": 39,
               "category_id": 182
             },
@@ -6541,7 +6541,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Linux quick checks",
               "definition": "**`ip a`** / **`ip link`** — interface up/down and addresses on Ubuntu workstations.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/linux-quick-checks.jpeg",
               "sort_order": 40,
               "category_id": 182
             },
@@ -6550,7 +6550,7 @@ window.NETWORK_PLUS = {
               "section_id": 25,
               "name": "Cable test result interpretation",
               "definition": "Failed pair on **fluke/certifier** report → re-terminate; **open/short/split pair** clues.",
-              "image_url": null,
+              "image_url": "exam-highlight-images/cable-test-result-interpretation.jpeg",
               "sort_order": 42,
               "category_id": 182
             }

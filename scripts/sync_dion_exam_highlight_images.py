@@ -25,6 +25,8 @@ SOURCE_OVERRIDE_BY_TERM_ID = {
     663: "SFP  SFP+ form factors",
     741: "UPSgenerator and site access after disaster",
     750: "DHCP snooping (MACIP binding attacks)",
+    819: "WPAWPA2 mismatch",
+    839: "T1  WAN CSUDSU",
 }
 
 
